@@ -117,7 +117,7 @@ const HeroSection = ({ isLoading }: { isLoading: boolean }) => {
           </div>
           <div className={classes.textWrp}>
             <h2 className="league-gothic">
-              {handleSplitPhrase('WEB DEVELOPER', 'hero_heading-text')}
+              {handleSplitPhrase('CS ENGINEER', 'hero_heading-text')}
             </h2>
             <p id="hero_description-text">
               I’m currently working as a Frontend Developer, sculpting immersive

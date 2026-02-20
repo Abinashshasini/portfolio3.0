@@ -1,0 +1,305 @@
+---
+title: 'Advanced React Patterns'
+date: '2026-02-20'
+description: 'Practical advanced patterns for building resilient, reusable, and high-performance React apps: render props, HOCs, compound components, state reducers, hooks patterns, portals, Suspense, and performance techniques.'
+---
+
+This post collects advanced React patterns I use in production. Each pattern includes a concise explanation, a minimal example, and guidance for when to use it.
+
+---
+
+## Pattern 1 — Render Props
+
+A component with a "render prop" accepts a function that returns React nodes. Good for sharing behavior without imposing markup.
+
+```jsx
+// Toggle.js
+export default function Toggle({ children }) {
+  const [on, setOn] = React.useState(false);
+  const toggle = () => setOn((v) => !v);
+  return children({ on, toggle });
+}
+
+// Usage
+<Toggle>
+  {({ on, toggle }) => (
+    <div>
+      <button onClick={toggle}>{on ? 'On' : 'Off'}</button>
+    </div>
+  )}
+</Toggle>;
+```
+
+When to use: when a consumer needs flexible rendering with shared behavior.
+
+---
+
+## Pattern 2 — Higher-Order Components (HOCs)
+
+HOCs are functions that take a component and return a new component with added behavior.
+
+```jsx
+function withLogger(Wrapped) {
+  return function Logged(props) {
+    React.useEffect(() => {
+      console.log('mounted', Wrapped.name);
+    }, []);
+    return <Wrapped {...props} />;
+  };
+}
+
+const MyComp = () => <div>Hi</div>;
+export default withLogger(MyComp);
+```
+
+When to use: adding cross-cutting concerns (analytics, theming) to many components. Prefer hooks for new code unless you need composition across different renderers.
+
+---
+
+## Pattern 3 — Compound Components
+
+Compound components let a parent manage state while children provide markup hooks. They create a natural public API.
+
+```jsx
+// Tabs.js
+const TabsContext = React.createContext(null);
+export function Tabs({ children, defaultIndex = 0 }) {
+  const [index, setIndex] = React.useState(defaultIndex);
+  return (
+    <TabsContext.Provider value={{ index, setIndex }}>
+      {children}
+    </TabsContext.Provider>
+  );
+}
+
+export function TabList({ children }) {
+  return <div role="tablist">{children}</div>;
+}
+
+export function Tab({ children, tabIndex }) {
+  const ctx = React.useContext(TabsContext);
+  return (
+    <button
+      role="tab"
+      aria-selected={ctx.index === tabIndex}
+      onClick={() => ctx.setIndex(tabIndex)}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function TabPanel({ children, panelIndex }) {
+  const ctx = React.useContext(TabsContext);
+  return ctx.index === panelIndex ? (
+    <div role="tabpanel">{children}</div>
+  ) : null;
+}
+```
+
+When to use: APIs with multiple parts that must communicate; provides ergonomic developer experience.
+
+---
+
+## Pattern 4 — Controlled vs Uncontrolled Components
+
+- **Controlled**: parent owns state via props
+- **Uncontrolled**: component manages internal state (good for simple, self-contained widgets)
+
+Pattern to support both:
+
+```jsx
+function useControlled({ controlledValue, defaultValue }) {
+  const isControlled = controlledValue !== undefined;
+  const [valueState, setValueState] = React.useState(defaultValue);
+  const value = isControlled ? controlledValue : valueState;
+  const setValue = (v) => (isControlled ? null : setValueState(v));
+  return [value, setValue];
+}
+```
+
+When to use: expose both modes when building reusable components (inputs, selects).
+
+---
+
+## Pattern 5 — State Reducer
+
+Useful when component consumers need to intercept state changes (like a state machine). Popularized by Downshift.
+
+```jsx
+function useToggleReducer(initial = false, reducer) {
+  const [state, setState] = React.useState(initial);
+  const dispatch = (action) =>
+    setState((s) => (reducer ? reducer(s, action) : defaultReducer(s, action)));
+  return [state, dispatch];
+}
+
+function defaultReducer(state, action) {
+  switch (action.type) {
+    case 'TOGGLE':
+      return !state;
+    case 'ON':
+      return true;
+    case 'OFF':
+      return false;
+    default:
+      return state;
+  }
+}
+```
+
+When to use: building complex, customizable primitives where consumers may want to override transitions.
+
+---
+
+## Pattern 6 — Hooks Composition & Custom Hooks
+
+Hooks are the preferred way to share logic between components. Keep them small, focused, and composable.
+
+```jsx
+function useDebouncedValue(value, delay = 200) {
+  const [v, setV] = React.useState(value);
+  React.useEffect(() => {
+    const id = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+  return v;
+}
+```
+
+Guidelines: custom hooks should start with `use`, avoid returning JSX, and be easily testable.
+
+---
+
+## Pattern 7 — Portals & Layering
+
+Use portals for modals, tooltips, and any UI that visually sits outside DOM hierarchy.
+
+```jsx
+function Modal({ children }) {
+  return ReactDOM.createPortal(
+    <div className="modal">{children}</div>,
+    document.body,
+  );
+}
+```
+
+When to use: overlays, modals, and ensures proper stacking/context.
+
+---
+
+## Pattern 8 — Context Patterns & Selectors
+
+Context is great, but avoid re-render storms. Use selector patterns or split contexts.
+
+```jsx
+const ThemeContext = React.createContext({ theme: 'light' });
+function useTheme() {
+  return React.useContext(ThemeContext);
+}
+```
+
+For large contexts, consider splitting into multiple contexts (state + actions) or using `useContextSelector` from `use-context-selector` package.
+
+---
+
+## Pattern 9 — Error Boundaries
+
+Catch render errors and show graceful UI. Error boundaries are class components.
+
+```jsx
+class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error, info) {
+    console.error(error, info);
+  }
+  render() {
+    return this.state.hasError ? (
+      <div>Something went wrong</div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+```
+
+Place them near risky parts (dynamic imports, third-party widgets).
+
+---
+
+## Pattern 10 — Suspense & Concurrent Patterns
+
+Use `Suspense` for lazy-loaded components and data (with concurrent rendering). Not all data libraries support Suspense yet, but the ecosystem is growing.
+
+```jsx
+const Other = React.lazy(() => import('./Other'));
+
+<Suspense fallback={<Loading />}>
+  <Other />
+</Suspense>;
+```
+
+Combine with `useTransition` for non-blocking updates:
+
+```jsx
+const [isPending, startTransition] = React.useTransition();
+startTransition(() => {
+  setFilter(newFilter);
+});
+```
+
+---
+
+## Pattern 11 — Performance Patterns
+
+- `React.memo` for pure components
+- `useMemo`/`useCallback` sparingly to avoid unnecessary recalculation
+- Virtualize long lists (`react-window`, `react-virtual`)
+- Avoid anonymous functions in props when unnecessary
+- Use code-splitting to reduce initial bundle size
+
+Example: virtualization
+
+```jsx
+import { FixedSizeList as List } from 'react-window';
+
+<List height={400} itemCount={1000} itemSize={35} width={300}>
+  {({ index, style }) => <div style={style}>Row {index}</div>}
+</List>;
+```
+
+---
+
+## Pattern 12 — Testing & Type Safety
+
+- Use `@testing-library/react` for behavior-driven tests (avoid snapshot-only tests)
+- Add TypeScript types to public APIs of reusable components
+- Write small integration tests for compound components (mount parent + children)
+
+---
+
+## When to prefer one over another
+
+- **Hooks & custom hooks**: default choice for extracting behavior
+- **Compound components**: when you need a flexible API composed of multiple parts
+- **State reducer**: when user needs to alter internal transitions
+- **HOCs / Render props**: fine, but prefer hooks unless you need cross-renderer composition
+
+---
+
+## Checklist for adding a new pattern to your codebase
+
+- [ ] Is the pattern well-scoped and documented?
+- [ ] Are public APIs typed (TypeScript) and documented?
+- [ ] Are there tests covering common usage and edge cases?
+- [ ] Is performance acceptable (memoize or virtualize if necessary)?
+- [ ] Does the pattern avoid surprising side-effects?
+
+---
+
+## Closing notes
+
+These patterns are tools — choose the simplest pattern that solves the problem. Prefer hooks and small components, but compound components and state reducers offer great ergonomics for libraries and design systems.

@@ -4,7 +4,7 @@ import shape2 from '../../public/assets/images/shape2.svg';
 import shape3 from '../../public/assets/images/shape3.svg';
 import project1 from '../../public/assets/images/project1.png';
 import project2 from '../../public/assets/images/project2.svg';
-import project3 from '../../public/assets/images/project3.svg';
+import project3 from '../../public/assets/images/project3.png';
 import project4 from '../../public/assets/images/project4.svg';
 import logo from '../../public/assets/images/logo.svg';
 import skills from '../../public/assets/images/skills.svg';
@@ -68,28 +68,28 @@ export const projectData = [
     id: '#01',
     img: project1,
     year: 2024,
-    technology: [next, node, typescript, html, css],
-    title: 'Leetcode Clone.',
+    technology: [next, typescript, html, css, tailwind],
+    title: ' JS Engine and Eventloop Simulation',
     description:
-      'Crafted a LeetCode-inspired platform with ReactJS, NodeJS, and MongoDB, delivering a seamless coding experience. Learned full-stack development and database architecture.',
+      'Developed an interactive visualization of the JavaScript Runtime, simulating the interaction between the Call Stack, Web APIs, Callback Queue, and Microtask Queue.',
   },
   {
     id: '#02',
     img: project2,
     year: 2023,
     technology: [next, typescript, tailwind, react, css],
-    title: 'TMDB Clone.',
+    title: ' Network Journey 3D simulation.',
     description:
-      "Built TMDB's official website with Next.js, leveraging SSR for peak performance. Expertly balanced frontend finesse with backend efficiency.",
+      "Created an immersive 3D data-flow visualization using React Three Fiber (R3F) and Three.js to simulate packet travel across network layers.",
   },
-  {
-    id: '#03',
+ {
+    id: '#01',
     img: project3,
     year: 2024,
-    technology: [react, three, tailwind, gsap, typescript],
-    title: 'iPhone 15 Website.',
+    technology: [next, node, typescript, html, css],
+    title: 'Leetcode Clone.',
     description:
-      'Crafted an engaging Apple iPhone 15 website with React.js, Three.js, and GSAP, seamlessly blending stunning visuals with smooth animations for an immersive user experience.',
+      'Crafted a LeetCode-inspired platform with ReactJS, NodeJS, and MongoDB, delivering a seamless coding experience. Learned full-stack development and database architecture.',
   },
   {
     id: '#04',
@@ -126,8 +126,8 @@ export const experienceData = [
 export const navItems = [
   {
     id: '#01@',
-    title: 'Home',
-    href: '/',
+    title: 'Blogs',
+    href: '/blogs',
   },
   {
     id: '#02@',

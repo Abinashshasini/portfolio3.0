@@ -1,0 +1,327 @@
+---
+title: 'Deep Dive: Web Vitals & Performance Optimization'
+date: '2026-01-12'
+description: 'A practical guide to measuring, diagnosing, and improving Core Web Vitals and overall site performance.'
+---
+
+Performance is more than fast pages — it's a measurable, user-centered discipline. "Web Vitals" is Google's attempt to name the most important metrics that correlate with user happiness. In this guide you'll learn what each metric means, how to measure them in lab and field, and concrete techniques to improve them.
+
+---
+
+## TL;DR
+
+- **LCP (Largest Contentful Paint)**: measures perceived loading — aim < 2.5s.
+- **INP (Interaction to Next Paint)** — successor to FID: measures responsiveness for all interactions — target < 200ms.
+- **CLS (Cumulative Layout Shift)**: measures visual stability — target < 0.1.
+
+We'll cover tooling (Lighthouse, Web Vitals JS, CrUX), diagnostics, and actionable optimizations (images, fonts, server, JS, rendering).
+
+---
+
+## What are Core Web Vitals?
+
+| Metric  | What it measures                                             | Why it matters            |
+| ------- | ------------------------------------------------------------ | ------------------------- |
+| **LCP** | Time to render the largest visible element (image/textblock) | Perceived page load speed |
+| **INP** | Responsiveness across user interactions (clicks, keys)       | Interactive latency       |
+| **CLS** | Sum of unexpected layout shifts                              | Visual stability & trust  |
+
+> Note: FID is still reported in some tools, but new guidance favors **INP** as the long-term responsiveness metric.
+
+---
+
+## Lab vs Field
+
+- **Lab (Lighthouse/DevTools)**: deterministic, reproducible; used for debugging and CI.
+- **Field (CrUX / real user telemetry)**: shows what real users experience; necessary for true priorities.
+
+Use both: lab builds and checks, field data to prioritize real-world impact.
+
+---
+
+## Tools you'll use
+
+- `Lighthouse` (Chrome DevTools or CI with `lighthouse-ci`)
+- `web-vitals` JS library for custom RUM
+- Chrome `Performance` panel & `Coverage`
+- `PageSpeed Insights` (CrUX + Lighthouse combined)
+- `sitespeed.io`, `Calibre`, or `SpeedCurve` for synthetic and RUM pipelines
+
+```bash
+# quick local Lighthouse run
+npx lighthouse https://example.com --output html --output-path ./lh-report.html
+```
+
+---
+
+## Diagnosing LCP
+
+LCP often points to one of:
+
+- slow server response / TTFB
+- render-blocking CSS/JS
+- large images or unoptimized media
+- client-side rendering/hydration delays for the largest element
+
+How to find it:
+
+1. Open **Lighthouse** → check LCP element in the report
+2. In DevTools Performance: record page load and look for the LCP marker
+3. In RUM, instrument `LargestContentfulPaint` via `web-vitals` to see per-user LCP
+
+### Fixes for LCP
+
+- **Optimize server response**: use CDN, tune server, cache, and enable HTTP/2 or HTTP/3.
+- **Reduce render-blocking resources**: inline critical CSS, defer non-critical CSS/JS, use `preload` for important resources.
+- **Optimize images**: use responsive images (`srcset`), modern formats (`webp`, `avif`), and compress.
+- **Prioritize above-the-fold resources**: preload hero images and fonts used immediately.
+
+Example: preload main hero image and critical font:
+
+```html
+<link rel="preload" href="/assets/hero.avif" as="image" />
+<link
+  rel="preload"
+  href="/fonts/Inter-Variable.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+```
+
+Example: critical CSS inlining (small portion) and defer rest:
+
+```html
+<style>
+  /* critical, above-the-fold styles */
+  .header {
+    display: flex;
+  }
+</style>
+<link
+  rel="stylesheet"
+  href="/styles/main.css"
+  media="print"
+  onload="this.media='all'"
+/>
+<noscript><link rel="stylesheet" href="/styles/main.css" /></noscript>
+```
+
+---
+
+## Diagnosing INP (responsiveness)
+
+INP captures delays caused by long tasks (JavaScript running on the main thread). If a click or input takes longer than ~50-200ms to produce visual feedback, users feel it.
+
+How to find long tasks:
+
+- DevTools Performance → record → filter for tasks > 50ms
+- `Performance` > `Long Tasks` in Chrome
+- Lighthouse `Total Blocking Time (TBT)` is a lab proxy for responsiveness
+
+### Fixes for INP / TBT
+
+- **Code-splitting & lazy-loading**: avoid shipping large JS bundles up-front.
+- **Break long tasks**: chunk heavy loops with `setTimeout`/`requestIdleCallback` or `yield` using `async` generators.
+- **Use Web Workers** for CPU-heavy calculations.
+- **Avoid excessive third-party scripts** — measure impact and lazy-load where possible.
+- **Minimize main-thread work during critical user interactions** — defer non-essential work until after interaction.
+
+Example: offload expensive computation to a worker
+
+```javascript
+// worker.js
+self.onmessage = (e) => {
+  const result = heavyCompute(e.data);
+  self.postMessage(result);
+};
+
+// main thread
+const worker = new Worker('/worker.js');
+worker.postMessage(largeInput);
+worker.onmessage = (e) => {
+  // handle result
+};
+```
+
+---
+
+## Diagnosing CLS
+
+CLS is caused by layout shifts when content is inserted/changed without reserving space.
+
+Common causes:
+
+- Images without width/height or aspect-ratio
+- Ads, embeds and iframes that resize unexpectedly
+- Fonts swapping causing reflow (FOIT/FOUT)
+- Dynamically injected content above existing content
+
+How to debug:
+
+- Lighthouse shows the elements contributing to CLS
+- Use DevTools Performance to capture layout shifts markers
+- Instrument the `LayoutShift` API for RUM
+
+### Fixes for CLS
+
+- **Always include width/height or aspect-ratio for images**
+
+```html
+<img src="/hero.jpg" width="1200" height="800" alt="hero" loading="lazy" />
+```
+
+- **Give reserved space for ads/embeds** and use placeholders
+
+```html
+<div class="ad-slot" style="width:300px; height:250px"></div>
+```
+
+- **Use `font-display: swap`** and avoid layout-shifting font swaps by using `font-loading` hints.
+
+```css
+@font-face {
+  font-family: 'InterVar';
+  src: url('/fonts/Inter-Variable.woff2') format('woff2');
+  font-display: swap;
+}
+```
+
+- **Avoid injecting content above the fold**; insert below or animate space expansion smoothly.
+
+---
+
+## Server & Network Optimizations
+
+- **Use CDN** close to users
+- **Cache headers**: set long TTLs for immutable assets, use `stale-while-revalidate` where appropriate
+- **Apply compression** (Brotli, Gzip)
+- **HTTP/2 or HTTP/3**: multiplexing and header compression speed up many small requests
+- **Edge rendering** (ISR / Edge functions) can reduce latency
+
+Example cache headers for immutable assets (nginx):
+
+```nginx
+location /assets/ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+}
+```
+
+---
+
+## JS & Bundling Strategies
+
+- **Analyze bundles**: use `webpack-bundle-analyzer` or `source-map-explorer`
+- **Tree-shaking and minification**: remove unused code
+- **Split vendor and app code, lazy-load non-critical routes and components**
+- **Use runtime caching for API responses** where appropriate
+
+Example: dynamic import in Next.js / React
+
+```js
+const Heavy = dynamic(() => import('./HeavyComponent'), { ssr: false });
+```
+
+---
+
+## Fonts: often underestimated
+
+Fonts can cause both LCP and CLS issues. Best practices:
+
+- Use `preload` for critical fonts
+- Use `font-display: swap` to avoid FOIT
+- Subset fonts used on homepage
+
+```html
+<link
+  rel="preload"
+  href="/fonts/Inter-Variable.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+```
+
+If you need consistent metrics, measure LCP with and without fonts to check impact.
+
+---
+
+## Images: the biggest wins
+
+- Use responsive images (`srcset`) and modern formats (`avif`, `webp`).
+- Lazy-load offscreen images (`loading="lazy"`).
+- Resize images on the server — don't send a 3MB image if the viewport shows 600px.
+
+Example responsive image:
+
+```html
+<img
+  src="/images/hero-800.jpg"
+  srcset="
+    /images/hero-400.jpg   400w,
+    /images/hero-800.jpg   800w,
+    /images/hero-1200.jpg 1200w
+  "
+  sizes="(max-width: 600px) 100vw, 800px"
+  width="1200"
+  height="800"
+  alt="Hero image"
+  loading="lazy"
+/>
+```
+
+---
+
+## CI and Monitoring: Keep performance green
+
+- Run Lighthouse in CI (lighthouse-ci) to prevent regressions
+- Collect RUM using `web-vitals` and send to analytics
+- Use budgets: enforce maximum bundle sizes
+
+Example `web-vitals` client-side reporting:
+
+```js
+import { getCLS, getFID, getLCP, getINP } from 'web-vitals';
+
+function sendToAnalytics(metric) {
+  fetch('/analytics', {
+    method: 'POST',
+    body: JSON.stringify(metric),
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+getCLS(sendToAnalytics);
+getLCP(sendToAnalytics);
+getINP(sendToAnalytics);
+```
+
+---
+
+## Prioritization Checklist
+
+1. **Measure**: Field data (CrUX) + lab checks (Lighthouse)
+2. **Target the big wins first**: images, server response, render-blocking resources
+3. **Reduce main-thread work**: split JS, web workers
+4. **Stabilize visuals**: set dimensions, reserve ad space, avoid layout shifts
+5. **Automate**: Lighthouse CI, bundle budgets, RUM dashboards
+
+---
+
+## Example: quick fixes checklist (copy into a PR template)
+
+- [ ] Add `width`/`height` or `aspect-ratio` to major images
+- [ ] Preload hero image & critical fonts
+- [ ] Inline critical CSS for above-the-fold
+- [ ] Defer non-essential JS, lazy-load 3rd-party scripts
+- [ ] Audit bundle sizes and remove unused libraries
+- [ ] Add RUM instrumentation with `web-vitals`
+- [ ] Create Lighthouse CI job to fail on regressions
+
+---
+
+## Closing thoughts
+
+Performance is an ongoing commitment — measure, prioritize, and automate. Small wins (image optimizations, preloads, a well-configured CDN) add up to dramatically better user experience and SEO benefits.
+
