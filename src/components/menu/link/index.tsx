@@ -6,48 +6,53 @@ import Magnetic from '@/commons/magnetic';
 import { TNavData } from '@/types';
 import styles from './style.module.scss';
 
-type data = {
-  title: string;
-  href: string;
-  index: number;
-};
 interface IProps {
   data: TNavData;
   isActive: boolean;
   setSelectedIndicator: Dispatch<SetStateAction<string>>;
-  hideSideMenu: React.Dispatch<React.SetStateAction<boolean>>;
+  hideSideMenu: Dispatch<SetStateAction<boolean>>;
 }
 
+/** One menu row: signal dot, mono index and the title. Slides in on its own delay */
 const LinkComponent: FC<IProps> = ({
   data,
   isActive,
   hideSideMenu,
   setSelectedIndicator,
 }) => {
-  const { title, href, index } = data;
+  const { title, href, index = 0 } = data;
 
   return (
-    <motion.div
+    <motion.li
       className={styles.link}
-      onMouseEnter={() => {
-        setSelectedIndicator(href);
-      }}
+      data-active={isActive || undefined}
+      onMouseEnter={() => setSelectedIndicator(href)}
       custom={index}
       variants={slide}
       initial="initial"
       animate="enter"
       exit="exit"
-      onClick={() => hideSideMenu(false)}
     >
-      <motion.div
+      <motion.span
         variants={scale}
+        initial="closed"
         animate={isActive ? 'open' : 'closed'}
         className={styles.indicator}
-      ></motion.div>
+        aria-hidden="true"
+      />
       <Magnetic>
-        <Link href={href}>{title}</Link>
+        <Link
+          href={href}
+          onClick={() => hideSideMenu(false)}
+          onFocus={() => setSelectedIndicator(href)}
+        >
+          <span className={`mono ${styles.index}`}>
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span className={styles.title}>{title}</span>
+        </Link>
       </Magnetic>
-    </motion.div>
+    </motion.li>
   );
 };
 

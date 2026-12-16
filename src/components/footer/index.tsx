@@ -4,16 +4,8 @@ import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
 import ContactCard from './contact-card';
 import CopyEmail from './copy-email';
 import LocalTime from './local-time';
+import { contactEmail as EMAIL, socialLinks as SOCIALS } from '@/utils';
 import classes from './style.module.scss';
-
-const EMAIL = 'abinashshaini125@gmail.com';
-
-const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abinash-shasini/' },
-  { label: 'GitHub', href: 'https://github.com/Abinashshasini' },
-  { label: 'Twitter', href: 'https://twitter.com/ShasiniAbinash' },
-  { label: 'Facebook', href: 'https://www.facebook.com/abinash.shasini/' },
-];
 
 /**
  * Contact: heading, then direct channels beside a dark message card

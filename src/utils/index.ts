@@ -1,5 +1,4 @@
 import { TCapability, TExperienceData, TProduct, TReviewsData } from '@/types';
-import sideMenuSvg from '../../public/assets/images/sidemenu.svg';
 import ShubhamPhoto from '../../public/assets/images/shubham.png';
 import AsutoshPhoto from '../../public/assets/images/ashutosh.jpeg';
 import AbinashPhoto from '../../public/assets/images/abinash.jpg';
@@ -9,7 +8,6 @@ import cueclarityPoster from '../../public/assets/images/cueclarity-poster.webp'
 import jsEnginePoster from '../../public/assets/images/js-engine-poster.webp';
 import emailPic from '../../public/assets/images/email.png';
 
-export const sideMenuImage = sideMenuSvg;
 export const AbinashImage = AbinashPhoto;
 export const AbinashEmailPic = emailPic;
 
@@ -185,6 +183,16 @@ export const experienceData: TExperienceData[] = [
     ],
     stack: ['next.js', 'node.js', 'express'],
   },
+];
+
+/** Contact channels, shared by the footer, the side menu and the page's JSON-LD */
+export const contactEmail = 'abinashshaini125@gmail.com';
+
+export const socialLinks = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abinash-shasini/' },
+  { label: 'GitHub', href: 'https://github.com/Abinashshasini' },
+  { label: 'Twitter', href: 'https://twitter.com/ShasiniAbinash' },
+  { label: 'Facebook', href: 'https://www.facebook.com/abinash.shasini/' },
 ];
 
 export const navItems = [

@@ -9,6 +9,12 @@ export const menuSlide = {
   },
 };
 
+export const fade = {
+  initial: { opacity: 0 },
+  enter: { opacity: 1, transition: { duration: 0.6, ease: easing } },
+  exit: { opacity: 0, transition: { duration: 0.6, ease: easing } },
+};
+
 export const slide = {
   initial: { x: -80 },
   enter: (i: number) => ({
