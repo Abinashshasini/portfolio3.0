@@ -26,6 +26,7 @@
   align-items: center;
   padding: 1.5rem clamp(1.6875rem, 1.6339rem + 0.2679vi, 1.875rem);
   z-index: 100;
+  animation: navIn 0.8s cubic-bezier(0.76, 0, 0.24, 1) both;
   background: linear-gradient(
     to bottom,
     var(--black-primary) 0%,
@@ -153,8 +154,8 @@
   font-size: var(--text-base--large);
   color: var(--text-secondary);
   line-height: 1.6;
-  opacity: 0;
-  transform: translateY(30px);
+  --rise: 30px;
+  animation: riseIn 0.8s 0.6s var(--ease-out) both;
 }
 
 .postsGrid {
@@ -178,13 +179,14 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 1rem;
   background: rgba(255, 255, 255, 0.02);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  /* `translate` (hover) is separate from `transform` (entrance) so they don't fight */
+  transition: border-color 0.4s, translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   overflow: hidden;
   text-decoration: none;
   display: block;
-  opacity: 0;
-  transform: translateY(40px);
+  --rise: 40px;
+  animation: riseIn 0.8s calc(0.8s + var(--i, 0) * 0.1s) var(--ease-out) both;
 
   &::before {
     content: '';
@@ -201,7 +203,7 @@
 
   &:hover {
     border-color: rgba(255, 255, 255, 0.15);
-    transform: translateY(-4px);
+    translate: 0 -4px;
 
     &::before {
       opacity: 1;
@@ -325,12 +327,14 @@
   font-size: var(--text-base--large);
   color: var(--text-secondary);
   line-height: 1.6;
-  opacity: 0;
-  transform: translateY(20px);
+  --rise: 20px;
+  animation: riseIn 0.6s 0.5s var(--ease-out) both;
 }
 
 /* MDX Content Styling */
 .mdxContent {
+  --rise: 40px;
+  animation: riseIn 0.8s 0.7s var(--ease-out) both;
   font-size: 1.1rem;
   line-height: 1.8;
   color: var(--text-secondary);
@@ -650,5 +654,20 @@
     svg {
       transform: translateX(-4px);
     }
+  }
+}
+
+/* Entrance animations: pure CSS, so they run from first paint with no JS */
+@keyframes navIn {
+  from {
+    opacity: 0;
+    transform: translateY(-100px);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 30px));
   }
 }

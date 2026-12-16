@@ -1,5 +1,5 @@
 'use client';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import gsap from 'gsap';
@@ -19,8 +19,18 @@ function ScrollTriggerSync() {
  * anywhere to reach it (e.g. lenis.stop() / lenis.start()).
  */
 export default function SmoothScroll({ children }: { children: ReactNode }) {
+  /** Native scrolling for users who prefer reduced motion */
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduceMotion(query.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
   return (
-    <ReactLenis root>
+    <ReactLenis root options={{ smoothWheel: !reduceMotion }}>
       <ScrollTriggerSync />
       {children}
     </ReactLenis>

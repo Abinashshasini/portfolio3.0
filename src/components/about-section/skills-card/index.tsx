@@ -1,4 +1,4 @@
-import React, { FC, memo } from 'react';
+import { FC } from 'react';
 import Image from 'next/image';
 import { TAboutData } from '@/types';
 import classes from './style.module.scss';
@@ -9,7 +9,6 @@ type IProps = {
 };
 
 const SkillCard: FC<IProps> = ({ index, data }) => {
-  /** Memoize the index string to avoid re-calculating it on each render */
   const indexString = `0${index + 1}.`;
 
   return (
@@ -31,4 +30,4 @@ const SkillCard: FC<IProps> = ({ index, data }) => {
   );
 };
 
-export default memo(SkillCard);
+export default SkillCard;

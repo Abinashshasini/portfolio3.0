@@ -1,16 +1,23 @@
-import React, { FC, useEffect, useState } from 'react';
+'use client';
+import { FC, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { LogoIcn, navItems } from '@/utils';
-import { AnimatePresence } from 'framer-motion';
 import { useLenis } from 'lenis/react';
-import SideMenu from '../menu';
+import { LogoIcn, navItems } from '@/utils';
+import { useIntro } from '@/components/intro';
 import Magnetic from '@/commons/magnetic';
 import classes from './style.module.scss';
 import { TNavData } from '@/types';
 
-const Header: FC<{ isLoading: boolean }> = ({ isLoading }) => {
+/** Menu + framer-motion load after hydration, off the critical path */
+const SideMenuPresence = dynamic(() => import('../menu/presence'), {
+  ssr: false,
+});
+
+const Header: FC = () => {
+  const { isLoading } = useIntro();
   const lenis = useLenis();
   /** Required states and refs */
   const [showMenuButton, setShowMenuButton] = useState<boolean>(false);
@@ -71,7 +78,7 @@ const Header: FC<{ isLoading: boolean }> = ({ isLoading }) => {
 
       <button
         aria-label="Hamburger Menu button"
-        aria-expanded="false"
+        aria-expanded={showSideMenu}
         aria-controls="menu"
         data-visible={showMenuButton}
         className={classes.hamBurgerMenu}
@@ -81,9 +88,7 @@ const Header: FC<{ isLoading: boolean }> = ({ isLoading }) => {
         <span data-open={showSideMenu}></span>
       </button>
 
-      <AnimatePresence>
-        {showSideMenu && <SideMenu hideSideMenu={setShowSideMenu} />}
-      </AnimatePresence>
+      <SideMenuPresence open={showSideMenu} setOpen={setShowSideMenu} />
     </header>
   );
 };

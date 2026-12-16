@@ -1,8 +1,6 @@
 'use client';
-import React, { FC } from 'react';
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { opacity, slideUp, easing } from './animation';
+import { FC, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import styles from './style.module.scss';
 
 const words = [
@@ -19,48 +17,39 @@ const words = [
   'ନମସ୍କାର',
 ];
 
-/** Timing of the greeting cycle. The page lifts the preloader after PRELOADER_MS. */
+/** Timing of the greeting cycle. The intro lifts the preloader after PRELOADER_MS. */
 const FIRST_WORD_MS = 600;
 const WORD_MS = 90;
 export const PRELOADER_MS = FIRST_WORD_MS + WORD_MS * (words.length - 1) + 200;
 /** sessionStorage key: the preloader is shown once per browser session */
 export const PRELOADER_SEEN_KEY = 'preloader-seen';
 
-const Preloader: FC = () => {
-  /** Required states for preloader component */
+/** Bottom edge of the curtain: curved while covering, flat as it lifts */
+const curvePath = (w: number, h: number, bulge: number) =>
+  `M0 0 L${w} 0 L${w} ${h} Q${w / 2} ${h + bulge} 0 ${h} L0 0`;
+
+type Props = {
+  /** Start the exit animation */
+  exiting: boolean;
+  /** Called once the curtain has fully lifted, so it can be unmounted */
+  onExited: () => void;
+};
+
+const Preloader: FC<Props> = ({ exiting, onExited }) => {
   const [index, setIndex] = useState(0);
   const [dimension, setDimension] = useState({ width: 0, height: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
 
-  const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
-    dimension.height
-  } Q${dimension.width / 2} ${dimension.height + 300} 0 ${
-    dimension.height
-  }  L0 0`;
-  const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
-    dimension.height
-  } Q${dimension.width / 2} ${dimension.height} 0 ${dimension.height}  L0 0`;
-
-  /** Animation for curves */
-  const curve = {
-    initial: {
-      d: initialPath,
-      transition: { duration: 0.7, ease: easing },
-    },
-    exit: {
-      d: targetPath,
-      transition: { duration: 0.7, ease: easing, delay: 0.3 },
-    },
-  };
-
-  /** Effect to set the width and height as per the device on mount */
+  /** Measure the viewport on mount */
   useEffect(() => {
     setDimension({
-      width: document.documentElement?.clientWidth,
-      height: document.documentElement?.clientHeight,
+      width: document.documentElement.clientWidth,
+      height: document.documentElement.clientHeight,
     });
   }, []);
 
-  /** Effect to cycle through the greetings */
+  /** Cycle through the greetings */
   useEffect(() => {
     if (index == words.length - 1) return;
     const id = setTimeout(
@@ -70,29 +59,50 @@ const Preloader: FC = () => {
     return () => clearTimeout(id);
   }, [index]);
 
+  /** Lift the curtain: slide up while the curved bottom flattens */
+  useEffect(() => {
+    if (!exiting) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onExited();
+      return;
+    }
+    const { width: w, height: h } = dimension;
+    const tl = gsap.timeline({ onComplete: onExited });
+    tl.to(containerRef.current, {
+      yPercent: -100,
+      duration: 0.8,
+      ease: 'power4.inOut',
+      delay: 0.2,
+    });
+    if (pathRef.current && w) {
+      tl.to(
+        pathRef.current,
+        { attr: { d: curvePath(w, h, 0) }, duration: 0.7, ease: 'power4.inOut' },
+        0.3
+      );
+    }
+    return () => {
+      tl.kill();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exiting]);
+
+  const { width, height } = dimension;
+
   return (
-    <motion.div
-      variants={slideUp}
-      initial="initial"
-      exit="exit"
-      className={styles.container}
-    >
-      {dimension.width > 0 && (
+    <div className={styles.container} ref={containerRef} aria-hidden="true">
+      {width > 0 && (
         <>
-          <motion.p variants={opacity} initial="initial" animate="enter">
+          <p>
             <span></span>
             {words[index]}
-          </motion.p>
+          </p>
           <svg>
-            <motion.path
-              variants={curve}
-              initial="initial"
-              exit="exit"
-            ></motion.path>
+            <path ref={pathRef} d={curvePath(width, height, 300)}></path>
           </svg>
         </>
       )}
-    </motion.div>
+    </div>
   );
 };
 

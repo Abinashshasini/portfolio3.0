@@ -1,6 +1,5 @@
 'use client';
 import React, { useState } from 'react';
-import { z } from 'zod';
 import Image from 'next/image';
 import { AbinashEmailPic } from '@/utils';
 import Toast from '@/components/toast';
@@ -15,17 +14,17 @@ type TuserData = {
 const WEB3_API_ENDPOINT = 'https://api.web3forms.com/submit';
 const WEB3_API_KEY = 'c5d13004-9b63-44cc-862c-94af70d54f56';
 
-const userDataSchema = z.object({
-  name: z
-    .string()
-    .min(4, { message: "Don't be a mystery, share your correct name!" }),
-  email: z.coerce
-    .string()
-    .email({ message: 'Where can i reach you? Enter your valid email.' }),
-  message: z
-    .string()
-    .min(10, { message: "Don't forget to drop me a message!" }),
-});
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Returns the first validation error, or null when the form is valid */
+const validate = ({ name, email, message }: TuserData): string | null => {
+  if (name.trim().length < 4)
+    return "Don't be a mystery, share your correct name!";
+  if (!EMAIL_PATTERN.test(email.trim()))
+    return 'Where can i reach you? Enter your valid email.';
+  if (message.trim().length < 10) return "Don't forget to drop me a message!";
+  return null;
+};
 
 const ContactCard = () => {
   /** Required states and refs */
@@ -48,19 +47,9 @@ const ContactCard = () => {
     event: React.MouseEvent<HTMLButtonElement, MouseEvent>
   ) => {
     event.preventDefault();
-    const response = userDataSchema.safeParse({
-      name,
-      email,
-      message,
-    });
-
-    if (!response.success) {
-      let errorArray: any[] = [];
-      const { errors } = response.error;
-      errors.forEach((error) => {
-        errorArray.push(error.message);
-      });
-      setToast(errorArray[0]);
+    const error = validate(userData);
+    if (error) {
+      setToast(error);
     } else {
       handleSubmit();
     }
@@ -101,6 +90,7 @@ const ContactCard = () => {
         setToast('Uh-oh! It seems we hit a snag. Please try again 😔');
       }
     } catch (error) {
+      setLoading(false);
       setToast('Uh-oh! It seems we hit a snag. Please try again 😔');
     }
   };

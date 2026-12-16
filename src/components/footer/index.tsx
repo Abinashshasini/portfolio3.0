@@ -1,50 +1,14 @@
-'use client';
-import React from 'react';
 import { BiSolidMobileVibration } from 'react-icons/bi';
 import { IoNewspaper } from 'react-icons/io5';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
 import Magnetic from '@/commons/magnetic';
+import Reveal from '@/components/motion/reveal';
 import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
 import ContactCard from './contact-card';
+import LocalTime from './local-time';
 import classes from './style.module.scss';
 
-gsap.registerPlugin(ScrollTrigger);
 const FooterSection = () => {
-  /** useGSAP hook to animate the heading and description */
-  useGSAP(() => {
-    gsap.to('#footer_heading-title', {
-      scrollTrigger: {
-        trigger: '#footer_heading-title',
-        start: 'top 90%',
-        end: 'bottom 80%',
-      },
-      y: 0,
-      stagger: 0.02,
-      duration: 0.5,
-      opacity: 1,
-    });
-
-    gsap.to('#footer--description', {
-      scrollTrigger: {
-        trigger: '#footer--description',
-        start: 'top 90%',
-        end: 'bottom 80%',
-      },
-      y: 0,
-      stagger: 0.011,
-      opacity: 1,
-      ease: 'power3.inOut',
-    });
-  }, []);
-
-  /** Function to call my number */
-  const handleClickOnCall = () => {
-    window.location.href = `tel:7749012570`;
-  };
-
   return (
     <footer className={`section-padding ${classes.container}`} id="contact">
       <div className={classes.headingCnt}>
@@ -77,9 +41,11 @@ const FooterSection = () => {
         </Magnetic>
 
         <Magnetic>
-          <div className={classes.infosWrp} onClick={handleClickOnCall}>
-            <BiSolidMobileVibration /> <span>Phone</span>
-          </div>
+          <a href="tel:7749012570">
+            <div className={classes.infosWrp}>
+              <BiSolidMobileVibration /> <span>Phone</span>
+            </div>
+          </a>
         </Magnetic>
       </div>
 
@@ -96,12 +62,7 @@ const FooterSection = () => {
         <div className={classes.timeCnt}>
           <h4>Local Time</h4>
           <p>
-            {new Date().toLocaleString('en-US', {
-              hour: 'numeric',
-              minute: 'numeric',
-              hour12: true,
-            })}{' '}
-            Bangalore, INDIA
+            <LocalTime /> Bangalore, INDIA
           </p>
         </div>
       </div>
@@ -127,6 +88,8 @@ const FooterSection = () => {
           </Magnetic>
         </div>
       </div>
+      <Reveal target="#footer_heading-title" preset="letters" />
+      <Reveal target="#footer--description" preset="words" />
     </footer>
   );
 };

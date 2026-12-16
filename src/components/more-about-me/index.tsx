@@ -1,63 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
-import React, { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
+import Reveal from '@/components/motion/reveal';
 import { AbinashImage, ArrowDownIcon } from '@/utils';
 import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
 import classes from './style.module.scss';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const MoreAboutMe = () => {
-  const aboutContainerRef = useRef(null);
-  /** useGSAP hook to animate the heading and description */
-  useGSAP(() => {
-    gsap.to('#moreaboutme_heading-title', {
-      scrollTrigger: {
-        trigger: '#moreaboutme_heading-title',
-        start: 'top 90%',
-        end: 'bottom 80%',
-      },
-      y: 0,
-      stagger: 0.02,
-      duration: 0.5,
-      opacity: 1,
-    });
-
-    gsap.to('#moreaboutme_description--one', {
-      scrollTrigger: {
-        trigger: '#moreaboutme_description--one',
-        start: 'top 90%',
-        end: 'bottom 80%',
-      },
-      y: 0,
-      stagger: 0.011,
-      opacity: 1,
-      ease: 'power3.inOut',
-    });
-
-    gsap.fromTo(
-      '#moreaboutme_description--two',
-      {
-        y: 50,
-        opacity: 0,
-      },
-      {
-        scrollTrigger: {
-          trigger: '#moreaboutme_description--two',
-          start: 'top 95%',
-          end: 'bottom 50%',
-        },
-        y: 0,
-        duration: 1,
-        opacity: 1,
-        ease: 'power3.inOut',
-      }
-    );
-  }, []);
-
   return (
     <section className={`section-padding ${classes.container}`}>
       <div className={classes.headingCnt}>
@@ -105,6 +52,9 @@ const MoreAboutMe = () => {
           </div>
         </div>
       </div>
+      <Reveal target="#moreaboutme_heading-title" preset="letters" />
+      <Reveal target="#moreaboutme_description--one" preset="words" />
+      <Reveal target="#moreaboutme_description--two" preset="fadeUp" />
     </section>
   );
 };

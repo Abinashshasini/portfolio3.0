@@ -1,31 +1,11 @@
-import React from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import Reveal from '@/components/motion/reveal';
 import { handleSplitWords } from '@/utils/split';
 import ReviewsCard from './reviews-card';
 import { reviewsData } from '@/utils';
 import { TReviewsData } from '@/types';
 import classes from './style.module.scss';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const Reviews = () => {
-  /** Reviews description */
-  useGSAP(() => {
-    gsap.to('#reviews--heading', {
-      scrollTrigger: {
-        trigger: '#reviews--heading',
-        start: 'top 90%',
-        end: 'bottom 80%',
-      },
-      y: 0,
-      stagger: 0.011,
-      opacity: 1,
-      ease: 'power3.inOut',
-    });
-  }, []);
-
   return (
     <section className={`section-padding ${classes.container}`}>
       <div className={classes.reviewsHeading}>
@@ -41,6 +21,8 @@ const Reviews = () => {
       {reviewsData.map((element: TReviewsData) => (
         <ReviewsCard data={element} key={element.id} />
       ))}
+      <Reveal target="#reviews--heading" preset="words" />
+      <Reveal target="[data-review-card]" preset="fadeUp" each />
     </section>
   );
 };

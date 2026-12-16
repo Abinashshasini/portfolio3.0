@@ -135,6 +135,21 @@ Target: **Lighthouse Performance ≥ 95 on mobile, LCP < 1.8s, CLS ≈ 0, JS < 1
 
 Home page initial JS is 277 KB gzipped. Framer-motion + GSAP + React are the bulk, which Phase 2 targets.
 
+### Phase 2: done (2026-12-16)
+
+| Change | Result |
+|--------|--------|
+| `page.tsx` and every section are **server components**. Animation moved to client islands (`<Reveal>`, `HeroMotion`) | Full content in the prerendered HTML (SEO, link previews, no load waterfall) |
+| `IntroProvider` context replaces prop drilling. The preloader is SSR'd so it covers the page before JS runs | No flash of unstyled content |
+| Preloader exit rewritten in GSAP. Reviews `useInView` → `<Reveal each>`. Blog nav/entrances → CSS keyframes | **framer-motion off the critical path** (lazy-loaded with the side menu only) |
+| zod (17 KB) replaced by a 10-line validator | One fewer dependency and no zod 4 migration |
+| Blog list + post pages are server components | Post content no longer bundled into JS |
+| `prefers-reduced-motion`: Reveal/Hero show final state, preloader skipped, Lenis native, global CSS rule | Accessible motion |
+| Motion presets in one place (`components/motion/reveal.tsx`), CSS easing tokens in `globals.css` | Consistent motion |
+| Fixes: blog card hover lift was blocked by GSAP's inline transform (now uses `translate`). `transition: all` removed. Footer clock was frozen at build time (now live, Asia/Kolkata). Contact button stuck loading on network error. `aria-expanded` now reflects the menu | |
+
+**Initial JS (gzip):** home **277 → 230 KB**, `/blogs` 220 KB. The remaining bulk is React + Next runtime (~145 KB, fixed cost), GSAP + ScrollTrigger (~40 KB) and Lenis (8 KB).
+
 
 
 | Phase | Scope | Outcome |

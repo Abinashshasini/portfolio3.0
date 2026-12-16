@@ -1,55 +1,11 @@
-import React, { memo, useMemo } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SkillCard from './skills-card';
+import Reveal from '@/components/motion/reveal';
 import { skillsData } from '@/utils';
 import { TAboutData } from '@/types';
 import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
 import classes from './style.module.scss';
 
-gsap.registerPlugin(ScrollTrigger);
 const AboutSection = () => {
-  /** useGSAP hook to animate the heading */
-  useGSAP(() => {
-    const animations = gsap.context(() => {
-      gsap.to('#about_heading-title', {
-        scrollTrigger: {
-          trigger: '#about_heading-title',
-          start: 'top 90%',
-          end: 'bottom 80%',
-        },
-        y: 0,
-        stagger: 0.01,
-        duration: 0.5,
-        opacity: 1,
-      });
-
-      gsap.to('#about_heading-description', {
-        scrollTrigger: {
-          trigger: '#about_heading-description',
-          start: 'top 90%',
-          end: 'bottom 80%',
-        },
-        y: 0,
-        stagger: 0.01,
-        opacity: 1,
-        ease: 'power3.inOut',
-      });
-    });
-
-    return () => animations.revert();
-  }, []);
-
-  /** Memoize the skills data mapping */
-  const skillsContent = useMemo(
-    () =>
-      skillsData.map((element: TAboutData, index: number) => (
-        <SkillCard index={index} data={element} key={element.id} />
-      )),
-    [skillsData]
-  );
-
   return (
     <section className={`section-padding ${classes.container}`} id="skills">
       <div className={classes.heading}>
@@ -66,9 +22,15 @@ const AboutSection = () => {
           </h3>
         </div>
       </div>
-      <div className={classes.skillsWrp}>{skillsContent}</div>
+      <div className={classes.skillsWrp}>
+        {skillsData.map((element: TAboutData, index: number) => (
+          <SkillCard index={index} data={element} key={element.id} />
+        ))}
+      </div>
+      <Reveal target="#about_heading-title" preset="letters" />
+      <Reveal target="#about_heading-description" preset="words" />
     </section>
   );
 };
 
-export default memo(AboutSection);
+export default AboutSection;

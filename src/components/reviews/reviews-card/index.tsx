@@ -1,6 +1,5 @@
-import React, { FC, useRef } from 'react';
+import { FC } from 'react';
 import Image from 'next/image';
-import { useInView } from 'framer-motion';
 import Link from 'next/link';
 import { TReviewsData } from '@/types/index';
 import classes from './style.module.scss';
@@ -10,19 +9,8 @@ type Tprops = {
 };
 
 const ReviewsCard: FC<Tprops> = ({ data }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref);
-
   return (
-    <div
-      className={classes.container}
-      ref={ref}
-      style={{
-        transform: isInView ? 'translateY(0)' : 'translateY(60px)',
-        opacity: isInView ? 1 : 0,
-        transition: 'all 1s ease-in',
-      }}
-    >
+    <div className={classes.container} data-review-card>
       <blockquote>
         {'"'}
         {data.review}

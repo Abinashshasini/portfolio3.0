@@ -12,6 +12,21 @@
     --text-base--small: clamp(1rem, 0.9286rem + 0.3571vi, 1.25rem);
     --text-base-medium: clamp(1.25rem, 1.0359rem + 1.0707vi, 1.9995rem);
     --heading-base-medium: clamp(3.5rem, 2.3571rem + 5.5143vi, 10.5rem);
+
+    /* Motion tokens (CSS side; GSAP presets live in components/motion/reveal.tsx) */
+    --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Respect the OS "reduce motion" setting for every CSS animation/transition */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* Font Family */

@@ -1,107 +1,12 @@
-'use client';
-import React from 'react';
 import Image from 'next/image';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import HeroMotion from './hero-motion';
 import { ArrowIcon, HeroSVG } from '@/utils';
 import Magnetic from '@/commons/magnetic';
 import { handleSplitPhrase } from '@/utils/split';
 import classes from './style.module.scss';
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface Conditions {
-  [key: string]: boolean;
-}
-
-const HeroSection = ({ isLoading }: { isLoading: boolean }) => {
-  /**
-   * Animate all text's after the preloader ends.
-   * Animate the title letter one by one.
-   * decrease the opacity, size of the text's on scroll.
-   * push the code towards button on scroll.
-   * Animate the scroll button after 1.5s to the view.
-   */
-  useGSAP(() => {
-    if (!isLoading) {
-      let animation = gsap.matchMedia();
-
-      /**add a media query. When it matches, the associated function will run */
-      animation.add(
-        {
-          isMobile: '(max-width: 720px)',
-          isDesktop: '(min-width: 721px)',
-        },
-        (context) => {
-          let { isMobile } = context.conditions as Conditions;
-          gsap.to('#hero_text_cnt', {
-            scrollTrigger: {
-              trigger: '#hero_text_cnt',
-              start: 'bottom 95%',
-              end: '100% 30%',
-              scrub: true,
-            },
-            opacity: 0,
-            transform: isMobile
-              ? 'translateY(80px) scale(0.9) translateZ(0px)'
-              : 'translateY(120px) scale(0.9) translateZ(0px)',
-          });
-
-          gsap.fromTo(
-            '#hero_text_cnt',
-            {
-              y: 400,
-            },
-            {
-              y: 0,
-              duration: 1.2,
-              ease: 'power1.inOut',
-              delay: 0.1,
-              yoyo: true,
-            }
-          );
-
-          gsap.to('#hero_heading-text', {
-            y: 0,
-            stagger: 0.02,
-            duration: 1,
-            ease: 'power2.out',
-            delay: 0.5,
-            yoyo: true,
-          });
-
-          gsap.fromTo(
-            '#hero_arrow_icn',
-            { opacity: 0, scale: 0.3, y: 30 },
-            {
-              y: 0,
-              scale: 1,
-              delay: 1.5,
-              duration: 0.8,
-              opacity: 1,
-              ease: 'power1.inOut',
-            }
-          );
-
-          gsap.fromTo(
-            '#hero_description-text',
-            {
-              y: 50,
-              opacity: 0,
-            },
-            {
-              opacity: 0.7,
-              duration: 1,
-              y: 0,
-              delay: 1,
-            }
-          );
-        }
-      );
-    }
-  }, [isLoading]);
-
+/** Server-rendered hero; <HeroMotion/> animates it once the intro lifts */
+const HeroSection = () => {
   return (
     <section className={classes.heroContainer}>
       <div className={classes.container}>
@@ -145,6 +50,7 @@ const HeroSection = ({ isLoading }: { isLoading: boolean }) => {
         <Image src={HeroSVG} alt="Hero circle image" width={100} height={100} />
       </div>
       <div style={{ height: '100svh' }}></div>
+      <HeroMotion />
     </section>
   );
 };
