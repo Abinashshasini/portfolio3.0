@@ -186,7 +186,7 @@ export const experienceData: TExperienceData[] = [
 ];
 
 /** Contact channels, shared by the footer, the side menu and the page's JSON-LD */
-export const contactEmail = 'abinashshaini125@gmail.com';
+export const contactEmail = 'abinashshasini125@gmail.com';
 
 export const socialLinks = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abinash-shasini/' },
