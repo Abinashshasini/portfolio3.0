@@ -61,7 +61,7 @@ portfolio3.0/
     │   ├── menu/            ← (client, lazy) side menu panel + link/; presence.tsx wraps AnimatePresence + MotionConfig
     │   ├── hero-section/    ← server markup + hero-motion.tsx (client)
     │   ├── about-section/   ← server: "What I do" capability grid
-    │   ├── projects/        ← server: one showcase per product + autoplay-video.tsx (client)
+    │   ├── projects/        ← server: stacked project cards + autoplay-video.tsx, stack-motion.tsx (client)
     │   ├── more-about-me/   ← server: portrait, intro, how I work, quick facts
     │   ├── experience/      ← server: timeline + at-a-glance card, curtain reveal
     │   ├── reviews/         ← server: quote cards
@@ -145,7 +145,7 @@ RootLayout (server)
 | `SideMenu`       | `#menu`     | Dark panel over a dimmed page (framer-motion, reduced motion respected). Numbered links with a signal dot, email, local time, socials. Escape or a click outside closes it; focus moves to the panel. |
 | `HeroSection`    | `#hero`     | Sticky 100svh stage: intro + "latest log" card (newest Velite post: count, title, date, read time), `<h1>` headline, meta strip with `LocalTime`. `HeroMotion`: letters rise out of word masks, then intro/card/meta fade up; while the dark panel slides over, the stage sinks and dims (`scrub`). |
 | `AboutSection`   | `#skills`   | "What I do": maps `capabilitiesData` to 6 cards (mono index, icon tile, tags). The `highlight` card gets the signal border and a live badge. Cards `fadeUp` each.                     |
-| `Projects`       | `#work`     | "Selected Work": one full showcase per product in `productsData` order: video (mask-expand on scroll, plays only in view), index + client tag, title, status, tagline, description, highlights, role/stack/year/code, primary CTA + optional GitHub link. |
+| `Projects`       | `#work`     | "Selected Work": one card per product in `productsData` order (index + client tag, status, title, tagline, 3 highlights, role/stack/year, CTAs, video). From 1024px wide and 700px tall the cards are sticky and stack; `StackMotion` scrubs the covered card smaller and darker and pauses its video (`data-covered`), so only the top card plays. Smaller screens: plain list, video above the copy. |
 | `MoreAboutMe`    | `#about`    | Dark tail of the projects panel (z-index 2, rounded bottom for the experience curtain). Sticky portrait (colour on hover), intro, "how I work" list, quick facts. |
 | `Experience`     | –           | `#experience`. Timeline from `experienceData` (live dot on `current`, mono date pills, impact bullets) plus a sticky dark stats card. Curtain: wrapper starts 100svh early, panel is `sticky; top: 0`, trailing 100svh spacer is the pin length.                                                |
 | `Reviews`        | `#reviews`  | "Kind words" heading, two quote cards (signal quote mark, index, linked author with role · company), each fades up. |

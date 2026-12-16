@@ -11,7 +11,7 @@ type Props = {
 
 /**
  * Product demo video: muted loop that only downloads and plays while on
- * screen, and pauses when scrolled away. Users who prefer reduced motion
+ * screen and not covered by the next stacked card, and pauses otherwise. Users who prefer reduced motion
  * get the poster with native controls instead of autoplay.
  */
 export default function AutoplayVideo({ src, poster, label }: Props) {
@@ -25,7 +25,9 @@ export default function AutoplayVideo({ src, poster, label }: Props) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {});
+        // A card covered by the next one in the stack stays paused
+        const covered = video.closest('[data-covered="true"]');
+        if (entry.isIntersecting && !covered) video.play().catch(() => {});
         else video.pause();
       },
       { threshold: 0.35 }
