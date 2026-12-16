@@ -272,8 +272,15 @@ Do Phase 1 first. It's mostly deletions and config, it's low risk, and the site 
 | Engineering Logs rewritten: 4 old posts replaced by 6 new ones (portfolio rebuild case study, AI coding agents, React 19, shipping small AI products, CSS that replaced JS, INP in practice), Aug–Dec 2026 | Grounded in real work and numbers; browser-support claims hedged. Newest post feeds the hero card |
 | CueClarity added as the featured project (client lead-gen site: GA4 + GTM + Google Ads, WhatsApp-first). Poster-only until a video exists; Polish moved to the ledger | `TProduct` gains `client`, `highlights`, `ctaLabel`; featured block falls back to the poster when there's no `video`. "Own products live" stat excludes client work |
 | Selected Work = three full showcases (CueClarity, Polish, JS Engine Visualizer), each with a motion-graphics video in one shared style; ledger and placeholder rows removed | Each media block opens on scroll (`mediaExpand`, per item) and its video plays only in view. Order = `productsData` order |
+| About me rebuilt: sticky portrait (greyscale, colour on hover), first-person intro, "how I work" (3 numbered principles), quick facts; "ALITTLE" typo and arrow icon gone | Keeps z-index 2 and the rounded bottom so the experience curtain still slides out from under it |
+| Reviews restyled as quote cards: "Kind words /" heading, signal quote mark, index, author with role · company | Same heading pattern as the other sections. Stray dash in the second quote fixed |
+| Side menu restyled: dark panel over a dimmed, blurred page; numbered links with a signal dot; email, local time and socials at the bottom | Escape and click-outside close it, focus moves in, `aria-controls` resolves. Socials no longer overflow. Email/socials now one shared list |
+| `--text-muted: #6b6762` for secondary text on white (5.6:1); `--text-secondary` stays for dark panels | `#a29e9a` was tuned for the old stone surface and is ~2.6:1 on pure white |
+| Link previews in the site's own look: League Gothic title + Geist Mono meta on near-black with a faint signal glow | Generated at build time for home, the blog index and every post |
+| Blog title letter reveals moved from GSAP to CSS keyframes | They're the LCP element; on slow phones the JS version left the title blank until hydration |
+| Styled 404 ("This page took a different route /") with a faded League Gothic 404 | Retired post URLs redirect to /blogs instead |
 
-**Next in Phase 3:** side menu restyle (still the old look), Reviews restyle (quote cards to match), Now block, latest posts on home, restyled menu, footer build stamp, `mask` preset to retire letter reveals on section headings, variable-weight headings, contextual "▶ Play" cursor.
+**Next in Phase 3:** a Now block, latest posts on home, footer build stamp, `mask` preset to retire letter reveals on section headings, and a motion-graphics pass for any new project.
 
 ## 6. Open decisions
 
