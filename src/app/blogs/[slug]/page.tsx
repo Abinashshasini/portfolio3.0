@@ -7,6 +7,7 @@ import Reveal from '@/components/motion/reveal';
 import { handleSplitPhrase } from '@/utils/split';
 import BlogNav from '../nav';
 import { formatDate, getReadTime } from '../utils';
+import { pageMetadata, SITE_NAME, SITE_URL, toJsonLd } from '@/utils/site';
 import styles from '../blogs.module.scss';
 
 const getPost = (slug: string) => posts.find((post) => post.slug === slug);
@@ -18,11 +19,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const post = getPost((await params).slug);
-  if (!post) return { title: 'Post Not Found' };
-  return {
-    title: `${post.title} | Engineering Logs`,
+  if (!post) return { title: 'Post not found' };
+  return pageMetadata({
+    path: `/blogs/${post.slug}`,
+    title: post.title,
     description: post.description,
-  };
+    publishedTime: post.date,
+  });
 }
 
 /** One static page per post, generated at build time */
@@ -42,8 +45,26 @@ export default async function PostPage({
   const post = getPost((await params).slug);
   if (!post) notFound();
 
+  const url = `${SITE_URL}/blogs/${post.slug}`;
+  const postJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    url,
+    mainEntityOfPage: url,
+    image: `${url}/opengraph-image`,
+    author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
+  };
+
   return (
     <article className={styles.blogPostContainer}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(postJsonLd) }}
+      />
       <BlogNav backHref="/blogs" backLabel="Back to Blogs" />
 
       <header className={styles.postHeader}>
@@ -51,7 +72,7 @@ export default async function PostPage({
           <span className={styles.postHeaderDate}>{formatDate(post.date)}</span>
           <span>{getReadTime(post.content)}</span>
         </div>
-        <h1 className={styles.postHeaderTitle}>
+        <h1 className={styles.postHeaderTitle} aria-label={post.title}>
           {handleSplitPhrase(post.title, 'post_title')}
         </h1>
         <p className={styles.postHeaderDescription}>{post.description}</p>

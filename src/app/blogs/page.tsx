@@ -7,13 +7,14 @@ import Reveal from '@/components/motion/reveal';
 import { handleSplitPhrase } from '@/utils/split';
 import BlogNav from './nav';
 import { formatDate, getReadTime } from './utils';
+import { BLOG_DESCRIPTION, BLOG_TITLE, pageMetadata } from '@/utils/site';
 import styles from './blogs.module.scss';
 
-export const metadata: Metadata = {
-  title: 'Engineering Logs | Abinash Shasini',
-  description:
-    'Thoughts, experiments, and deep dives into web technologies and architecture.',
-};
+export const metadata: Metadata = pageMetadata({
+  path: '/blogs',
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
+});
 
 /** Newest first */
 const sortedPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date));
@@ -28,7 +29,7 @@ export default function BlogList() {
       <BlogNav backHref="/" backLabel="Back to Portfolio" />
 
       <section className={styles.heroSection}>
-        <h1 className={styles.heroTitle}>
+        <h1 className={styles.heroTitle} aria-label="Engineering Logs">
           {handleSplitPhrase('Engineering Logs', 'blog_hero_title')}
         </h1>
         <p className={styles.heroDescription}>

@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Geist_Mono, League_Gothic } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import SmoothScroll from '@/components/smooth-scroll';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/utils/site';
 import './globals.css';
 
 const roboto = localFont({
@@ -45,9 +46,14 @@ const geistMono = Geist_Mono({
   variable: '--font-mono',
 });
 
+/** Site-wide defaults; each page adds its canonical, Open Graph and Twitter fields */
 export const metadata: Metadata = {
-  title: 'Abinash Shasini Software Developer',
-  description: "Abinash shasini's personal portfolio website",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
 };
 
 export default function RootLayout({

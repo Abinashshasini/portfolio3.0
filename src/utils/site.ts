@@ -1,0 +1,77 @@
+import type { Metadata } from 'next';
+
+/**
+ * Canonical address, used for metadata, the sitemap, RSS and JSON-LD.
+ * Set NEXT_PUBLIC_SITE_URL when the site moves to a custom domain.
+ */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio3-0-gold.vercel.app'
+).replace(/\/+$/, '');
+export const SITE_HOST = new URL(SITE_URL).host;
+
+export const SITE_NAME = 'Abinash Shasini';
+export const SITE_TITLE = 'Abinash Shasini · Frontend Engineer';
+export const SITE_DESCRIPTION =
+  'Frontend engineer at Justdial in Bangalore. I build fast, polished web products and write engineering logs on how the web really works.';
+export const TWITTER_HANDLE = '@ShasiniAbinash';
+
+export const BLOG_TITLE = 'Engineering Logs';
+export const BLOG_DESCRIPTION =
+  'Notes from building for the web: performance, React, CSS, motion and shipping small AI products.';
+export const RSS_PATH = '/blogs/rss.xml';
+
+/**
+ * Per-page metadata. Each page sets its own canonical, Open Graph and Twitter
+ * fields, because a child's openGraph/twitter object replaces the parent's
+ * instead of merging with it. Preview images come from opengraph-image files.
+ */
+export function pageMetadata({
+  path,
+  title,
+  description,
+  publishedTime,
+}: {
+  path: string;
+  title?: string;
+  description: string;
+  publishedTime?: string;
+}): Metadata {
+  const socialTitle = title ?? SITE_TITLE;
+  return {
+    ...(title && { title }),
+    description,
+    alternates: {
+      canonical: path,
+      types: { 'application/rss+xml': [{ url: RSS_PATH, title: BLOG_TITLE }] },
+    },
+    openGraph: publishedTime
+      ? {
+          type: 'article',
+          publishedTime,
+          authors: [SITE_NAME],
+          siteName: SITE_NAME,
+          locale: 'en_IN',
+          url: path,
+          title: socialTitle,
+          description,
+        }
+      : {
+          type: 'website',
+          siteName: SITE_NAME,
+          locale: 'en_IN',
+          url: path,
+          title: socialTitle,
+          description,
+        },
+    twitter: {
+      card: 'summary_large_image',
+      creator: TWITTER_HANDLE,
+      title: socialTitle,
+      description,
+    },
+  };
+}
+
+/** Serialise JSON-LD for a <script> tag; escaping "<" keeps it from closing the tag */
+export const toJsonLd = (data: object) =>
+  JSON.stringify(data).replace(/</g, '\\u003c');
