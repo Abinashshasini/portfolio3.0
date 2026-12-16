@@ -1,0 +1,163 @@
+---
+title: 'What Building Polish Taught Me About Shipping Small AI Products'
+date: '2026-11-04'
+description: 'Polish is a tiny desktop app that fixes grammar and tone in any app. Here is what I learned building it: scope, latency, output contracts, bring-your-own-key, local models, and why the UI matters more than the model.'
+---
+
+Polish is a small desktop app for Mac and Windows. You select text in any app, press a shortcut, pick a tone, and the fixed text replaces what you selected. It works with OpenAI, Claude, or a local model through Ollama, and your API key stays encrypted on your machine.
+
+It is not a big product. That is exactly why it was a good teacher. When an app does one thing, every rough edge is obvious.
+
+Here is what I'd tell anyone building their first small AI product in 2027.
+
+---
+
+## 1. Pick one job and refuse the rest
+
+Almost every AI side project is tempted to become a chatbot. The moment you add a chat box, you inherit an infinite scope: memory, history, follow-ups, "can it also do X".
+
+Polish does one job: **take this text, return a better version of it.** No conversation, no history, no settings page with forty toggles.
+
+A narrow job gives you three things for free:
+
+- **A clear success test.** Is the output better than the input, and is it still *my* text?
+- **A short prompt** that you can actually reason about.
+- **A UI that fits in a small floating window** instead of a full app.
+
+If you can't describe your AI feature in one sentence without the word "and", it is probably two features.
+
+---
+
+## 2. Design the output contract before the prompt
+
+The hardest bug in an AI writing tool is not a wrong answer. It is a *chatty* answer:
+
+> Sure! Here's a more professional version of your text: ...
+
+If that preamble gets pasted into someone's email, the product has failed. So the most important part of the prompt is not "fix the grammar". It is the contract for what comes back:
+
+```ts
+const SYSTEM_PROMPT = `
+You rewrite text. Return ONLY the rewritten text.
+- No preamble, no quotes, no explanations.
+- Keep the original language, meaning, names, links and formatting.
+- If the text is already correct, return it unchanged.
+- Tone: {tone}.
+`;
+```
+
+Then treat the model's output as untrusted input and check it anyway. Trim whitespace, strip wrapping quotes if the input had none, and if the result is wildly longer than the input for a grammar fix, something went wrong. Prompts reduce failure; validation catches what slips through.
+
+---
+
+## 3. Latency is the product
+
+For a tool you use twenty times a day, the difference between one second and three seconds is the difference between "magic" and "I'll just fix it myself".
+
+Things that helped:
+
+- **Short outputs are fast outputs.** A grammar fix on a paragraph is a small generation. Don't ask the model for explanations you won't show.
+- **Pick models by speed, not leaderboard rank.** For rewriting short text, a small, fast model is usually good enough. Let people choose a bigger one if they want.
+- **Show progress immediately.** Open the window the instant the shortcut fires, with the original text already in it, so the wait feels like work happening rather than nothing happening.
+- **Stream when the output is long**, so people can start reading.
+
+---
+
+## 4. Show the change, not just the result
+
+People don't fully trust AI edits, and they shouldn't. Polish has two views: **Result** and **Changes**. The changes view highlights exactly what was added and removed.
+
+For an editing tool, that kind of view earns more trust than any prompt tweak. When you can see the model only fixed "has" to "have" and added a comma, you press replace without thinking. When it rewrote your whole sentence, you get to decide.
+
+A plain word-level diff is enough:
+
+```ts
+import { diffWords } from 'diff';
+
+const parts = diffWords(original, rewritten);
+// each part: { value, added?, removed? }
+```
+
+General rule: **AI output that changes something the user owns should be reviewable at a glance.**
+
+---
+
+## 5. Bring-your-own-key is a real trade-off
+
+Polish asks you to bring your own API key (or run a local model). That choice has costs and benefits.
+
+**Good:**
+
+- No backend to run, no accounts, no billing system, no servers holding people's text.
+- Users pay providers directly, at cost.
+- Privacy is easy to explain: your text goes from your machine to the provider you chose, nowhere else.
+
+**Bad:**
+
+- Setup friction. "Go get an API key" loses a lot of non-technical people.
+- You must store a secret on the user's machine responsibly.
+
+On the desktop, don't write keys to a plain JSON file. Electron's `safeStorage` encrypts strings using the operating system's own protection (Keychain on macOS, DPAPI on Windows):
+
+```ts
+import { safeStorage } from 'electron';
+
+function saveKey(key: string) {
+  const encrypted = safeStorage.encryptString(key); // Buffer
+  store.set('apiKey', encrypted.toString('base64'));
+}
+
+function loadKey(): string | null {
+  const raw = store.get('apiKey');
+  if (!raw) return null;
+  return safeStorage.decryptString(Buffer.from(raw, 'base64'));
+}
+```
+
+---
+
+## 6. Abstract the provider on day one
+
+OpenAI, Anthropic and Ollama all do the same job here, with different SDKs and request shapes. A tiny interface kept the rest of the app provider-agnostic:
+
+```ts
+interface RewriteProvider {
+  id: 'openai' | 'anthropic' | 'ollama';
+  rewrite(input: {
+    text: string;
+    tone: Tone;
+    signal: AbortSignal;
+  }): Promise<string>;
+}
+```
+
+The `AbortSignal` matters. If someone fires the shortcut again or closes the window, cancel the in-flight request instead of letting a stale answer arrive later.
+
+Supporting **local models through Ollama** is the strongest privacy story you can offer. Quality is lower than the best hosted models, but for grammar fixes it's often perfectly fine, it works offline, and the text never leaves the machine.
+
+---
+
+## 7. The boring parts are most of the work
+
+The model call is maybe ten percent of the code. The rest is:
+
+- Reading the current selection from *any* app, and pasting the result back without clobbering the user's clipboard forever.
+- A global shortcut that doesn't collide with other apps.
+- A floating window that appears near where you're working and steals focus politely.
+- Code signing, notarisation and auto-updates for two operating systems.
+- Clear errors when a key is wrong, a quota is hit, or Ollama isn't running.
+
+None of that is "AI engineering". All of it decides whether the product feels finished.
+
+---
+
+## What I'd carry into the next one
+
+1. **One job, one sentence.**
+2. **Write the output contract first**, then validate the output anyway.
+3. **Optimise for latency** before quality, up to "good enough".
+4. **Make AI changes reviewable.**
+5. **Decide early** between bring-your-own-key and running a backend. Both are valid; switching later is painful.
+6. **Budget for the boring parts.** They are the product.
+
+Small AI products are a great way to learn, because you can't hide behind scale. Either it saves someone thirty seconds, twenty times a day, or it doesn't.

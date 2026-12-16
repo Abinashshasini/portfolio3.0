@@ -1,0 +1,245 @@
+---
+title: 'React 19 Changed How I Write Components'
+date: '2026-11-24'
+description: 'Actions, useActionState, useOptimistic, use(), ref as a prop, server components and the React Compiler. What each one replaced in my day-to-day code, with before-and-after examples.'
+---
+
+React 19 didn't arrive with one headline feature. It arrived with a dozen small ones that, together, removed a lot of code I used to write by hand. Almost two years in, my components look noticeably different.
+
+This isn't a changelog. It's the list of things that actually changed my habits, with before-and-after code.
+
+---
+
+## 1. Forms: from manual state to Actions
+
+This is the form handling I wrote for years:
+
+```jsx
+function Subscribe() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setPending(true);
+    setError(null);
+    try {
+      await subscribe(email);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button disabled={pending}>Subscribe</button>
+      {error && <p>{error}</p>}
+    </form>
+  );
+}
+```
+
+With **Actions** and `useActionState`, the pending flag, the error and the result live in one place:
+
+```jsx
+import { useActionState } from 'react';
+
+async function subscribeAction(prevState, formData) {
+  const email = formData.get('email');
+  try {
+    await subscribe(email);
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+function Subscribe() {
+  const [state, formAction, isPending] = useActionState(subscribeAction, {
+    ok: false,
+    error: null,
+  });
+
+  return (
+    <form action={formAction}>
+      <input name="email" type="email" required />
+      <button disabled={isPending}>Subscribe</button>
+      {state.error && <p>{state.error}</p>}
+      {state.ok && <p>You’re in.</p>}
+    </form>
+  );
+}
+```
+
+The action receives the previous state and the `FormData`, and whatever it returns becomes the new state. No `preventDefault`, no `try/finally` to reset a flag. If the action is a server function, the form even works before JavaScript loads.
+
+For a submit button nested deeper in the tree, `useFormStatus` (from `react-dom`) reads the parent form's pending state without passing props down.
+
+---
+
+## 2. Optimistic UI without a state machine
+
+Optimistic updates used to mean keeping a shadow copy of state and rolling it back on error. `useOptimistic` handles the temporary state for you:
+
+```jsx
+import { useOptimistic } from 'react';
+
+function LikeButton({ liked, onToggle }) {
+  const [optimisticLiked, setOptimisticLiked] = useOptimistic(liked);
+
+  async function toggle() {
+    setOptimisticLiked(!optimisticLiked);
+    await onToggle(); // the real update; React reconciles when it settles
+  }
+
+  return (
+    <form action={toggle}>
+      <button aria-pressed={optimisticLiked}>
+        {optimisticLiked ? '♥ Liked' : '♡ Like'}
+      </button>
+    </form>
+  );
+}
+```
+
+The optimistic value is shown while the action is running. When it finishes, React switches back to the real `liked` prop, whether the request succeeded or not.
+
+---
+
+## 3. `ref` is just a prop
+
+I don't miss `forwardRef`:
+
+```jsx
+// Before
+const Input = forwardRef(function Input(props, ref) {
+  return <input ref={ref} {...props} />;
+});
+
+// React 19
+function Input({ ref, ...props }) {
+  return <input ref={ref} {...props} />;
+}
+```
+
+Ref callbacks can also return a cleanup function now, which makes attaching and detaching observers tidy:
+
+```jsx
+<div
+  ref={(node) => {
+    const observer = new ResizeObserver(onResize);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }}
+/>
+```
+
+And `<Context>` can be rendered directly as a provider, so `<ThemeContext.Provider>` becomes `<ThemeContext>`.
+
+---
+
+## 4. `use()` for promises and context
+
+`use` reads a promise (suspending until it resolves) or a context, and unlike hooks it can be called conditionally:
+
+```jsx
+import { use, Suspense } from 'react';
+
+function Comments({ commentsPromise }) {
+  const comments = use(commentsPromise);
+  return comments.map((c) => <p key={c.id}>{c.text}</p>);
+}
+
+export default function Post({ commentsPromise }) {
+  return (
+    <Suspense fallback={<p>Loading comments…</p>}>
+      <Comments commentsPromise={commentsPromise} />
+    </Suspense>
+  );
+}
+```
+
+The pattern I use most: a server component *starts* a fetch without awaiting it, and passes the promise to a client component that reads it with `use`. The page streams, and the slow part fills in when it's ready.
+
+One rule: don't create the promise inside the client component's render. A new promise every render means suspending forever. Create it in a server component, a loader, or cache it.
+
+---
+
+## 5. Server Components moved my default
+
+The biggest change isn't an API. It's where code runs by default.
+
+In a framework with React Server Components (Next.js App Router, in my case), components run on the server unless you mark a file `'use client'`. Server components can be `async`, read data directly, and ship **zero JavaScript** to the browser.
+
+My rule of thumb now:
+
+- **Server component** for anything that renders data or static markup.
+- **Client component** only for state, effects, event handlers or browser APIs, and kept as small as possible.
+
+When I moved my portfolio to this model recently, most sections became server components, and animation moved into tiny client components that render nothing and just animate the server's HTML. The JavaScript the home page ships dropped noticeably.
+
+Two gotchas I hit in practice:
+
+- **Props crossing the boundary must be serialisable.** You can pass strings, numbers, plain objects, promises and JSX. You can't pass functions (except server functions) or class instances.
+- **Children from a server component aren't always plain elements in development.** I had a component that used `cloneElement` on its child. It crashed only in the dev server. Normalising first with `React.Children.toArray(children)` fixed it. Test your dev build, not just production.
+
+---
+
+## 6. The React Compiler deleted my `useMemo`s
+
+The React Compiler reached its 1.0 release in late 2025. It analyses components at build time and inserts memoisation automatically, so code like this:
+
+```jsx
+const sorted = useMemo(() => sortItems(items), [items]);
+const handleClick = useCallback(() => onSelect(id), [onSelect, id]);
+const Row = memo(function Row(props) { /* ... */ });
+```
+
+can mostly go back to being plain JavaScript:
+
+```jsx
+const sorted = sortItems(items);
+const handleClick = () => onSelect(id);
+function Row(props) { /* ... */ }
+```
+
+The compiler relies on your components following the rules of React: pure render, no mutating props or state, hooks at the top level. That's a good thing. The ESLint plugin will tell you where your code breaks the rules, which is useful even without the compiler.
+
+I still reach for manual memoisation occasionally, for example to keep a stable value as an effect dependency. But it's now the exception.
+
+---
+
+## 7. Metadata where it belongs
+
+You can render `<title>`, `<meta>` and `<link>` inside any component, and React hoists them into `<head>`:
+
+```jsx
+function BlogPost({ post }) {
+  return (
+    <article>
+      <title>{post.title}</title>
+      <meta name="description" content={post.description} />
+      <h1>{post.title}</h1>
+    </article>
+  );
+}
+```
+
+Frameworks still have their own metadata APIs (Next.js's `generateMetadata`, for example), and I use those when available. But for plain React apps this removes a dependency.
+
+---
+
+## The net effect
+
+Comparing my React from 2023 to today:
+
+- **Fewer `useState`s** for pending and error flags, thanks to Actions.
+- **Almost no `forwardRef`, `useMemo` or `useCallback`.**
+- **Far fewer client components**, because the server is the default.
+- **More `Suspense` boundaries**, because streaming is now cheap.
+
+None of these is dramatic on its own. Together, they removed a whole layer of plumbing, and that's the best kind of upgrade.

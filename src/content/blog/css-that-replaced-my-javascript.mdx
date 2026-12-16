@@ -1,0 +1,243 @@
+---
+title: 'Modern CSS That Replaced My JavaScript'
+date: '2026-09-30'
+description: 'Container queries, :has(), popovers, @starting-style, view transitions, scroll-driven animations and anchor positioning. The UI code I used to write in JavaScript, and the few lines of CSS that do it now.'
+---
+
+For most of my career, the answer to "how do I make this component do X" was a `useEffect`, a resize listener, or a small library. Over the last few years CSS quietly absorbed a lot of that work. Less JavaScript means less to download, less to hydrate, and fewer bugs.
+
+Here is the CSS I now reach for first, roughly in order of how often I use it. For each one I note browser support *as I write this*; support moves fast, so check the Baseline badge on MDN before you rely on something.
+
+---
+
+## 1. Container queries: components that size themselves
+
+**What it replaced:** `ResizeObserver` hooks that measured a wrapper and toggled a "compact" class.
+
+A card in a sidebar and the same card in a wide grid need different layouts. Media queries only know the viewport. Container queries know the space the component actually has:
+
+```css
+.card-slot {
+  container-type: inline-size;
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+}
+
+@container (min-width: 32rem) {
+  .card {
+    grid-template-columns: 10rem 1fr;
+  }
+}
+```
+
+The component now works anywhere you drop it. There are also container units (`cqi`, `cqb`), which are great for type that scales with its card instead of the window.
+
+**Support:** Baseline since 2023.
+
+---
+
+## 2. `:has()`: the parent selector we waited years for
+
+**What it replaced:** state lifted into a parent component purely so it could add a class.
+
+```css
+/* Highlight a field when its input is invalid and touched */
+.field:has(input:user-invalid) {
+  --line: var(--error);
+}
+
+/* A card with an image gets a different layout */
+.card:has(> img) {
+  grid-template-rows: auto 1fr;
+}
+
+/* Lock page scroll while a modal dialog is open */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+```
+
+That last one can replace an entire scroll-lock hook. `:user-invalid` is a nice companion: unlike `:invalid`, it only matches after the user has interacted with the field, so forms don't load covered in red.
+
+**Support:** `:has()` is Baseline since late 2023. `:user-invalid` is newer; check before you depend on it.
+
+---
+
+## 3. Popover: menus and tooltips without a library
+
+**What it replaced:** "click outside to close" logic, Escape key handlers, z-index wars and focus management.
+
+```html
+<button popovertarget="profile-menu">Account</button>
+
+<div id="profile-menu" popover>
+  <a href="/settings">Settings</a>
+  <a href="/logout">Log out</a>
+</div>
+```
+
+That's a working, accessible menu with **no JavaScript**. The browser renders it in the top layer (so no z-index battles), closes it on Escape or an outside click, and handles focus. For a modal flow, use `<dialog>` with `showModal()` instead.
+
+**Support:** Baseline since 2024.
+
+---
+
+## 4. `@starting-style`: animate elements as they appear
+
+**What it replaced:** mounting with a class, waiting a frame with `requestAnimationFrame`, then adding an "open" class so the transition would run.
+
+Transitions used to do nothing when an element first appears or goes from `display: none`. `@starting-style` defines where the transition starts from, and `transition-behavior: allow-discrete` lets `display` and `overlay` take part:
+
+```css
+[popover] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.25s,
+    translate 0.25s,
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+
+@starting-style {
+  [popover]:popover-open {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+[popover]:not(:popover-open) {
+  opacity: 0;
+  translate: 0 -0.5rem;
+}
+```
+
+Popovers and dialogs now fade in and out with pure CSS.
+
+**Support:** Baseline since 2024.
+
+---
+
+## 5. View transitions: animated state changes for free
+
+**What it replaced:** FLIP animation code and animation libraries for list reordering, theme toggles and tab switches.
+
+Wrap a DOM update in `document.startViewTransition()` and the browser cross-fades from the old state to the new one. Give elements a `view-transition-name` and they animate between their old and new positions:
+
+```js
+function toggleView(nextView) {
+  if (!document.startViewTransition) {
+    render(nextView);
+    return;
+  }
+  document.startViewTransition(() => render(nextView));
+}
+```
+
+```css
+.product-thumb {
+  view-transition-name: product-hero;
+}
+
+::view-transition-group(product-hero) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+There is also a cross-document version for multi-page sites, enabled with `@view-transition { navigation: auto; }`.
+
+**Support:** same-document view transitions reached Baseline in late 2025. Cross-document support is narrower. Either way, the code above degrades to an instant update, which is a perfectly good fallback.
+
+---
+
+## 6. Scroll-driven animations: progress bars and reveals off the main thread
+
+**What it replaced:** scroll listeners that read `scrollY` and set styles, which can cause jank.
+
+```css
+/* A reading progress bar */
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  transform-origin: left;
+  animation: grow linear both;
+  animation-timeline: scroll(root);
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Fade items in as they enter the viewport */
+.reveal {
+  animation: fade-up linear both;
+  animation-timeline: view();
+  animation-range: entry 0% cover 30%;
+}
+```
+
+These run on the compositor where possible, so they stay smooth even when the main thread is busy.
+
+**Support:** Chromium and Safari support them as I write this; Firefox is still working on it. Treat them as progressive enhancement: wrap them in `@supports (animation-timeline: view())` and make sure content is visible without them. (On my own site I still use GSAP for scroll motion, because I need consistent behaviour across all browsers and some timeline control CSS doesn't give me yet.)
+
+---
+
+## 7. Anchor positioning: tooltips that stay attached
+
+**What it replaced:** Popper and Floating UI for positioning tooltips and dropdowns next to a trigger.
+
+```css
+.trigger {
+  anchor-name: --trigger;
+}
+
+.tooltip {
+  position: fixed;
+  position-anchor: --trigger;
+  position-area: top;
+  position-try-fallbacks: flip-block;
+  margin-bottom: 0.5rem;
+}
+```
+
+`position-try-fallbacks` flips the tooltip below the trigger when there's no room above. Combined with `popover`, that's a complete tooltip system with no JavaScript.
+
+**Support:** Chromium and Safari have shipped it; check Firefox's status before relying on it. Until it's everywhere, keep a positioning library as the fallback.
+
+---
+
+## 8. Small things that add up
+
+A few smaller features I now use without thinking:
+
+- **`text-wrap: balance`** for headings (no more one-word last lines) and **`text-wrap: pretty`** for paragraphs.
+- **Native nesting**, so I write less Sass for small components.
+- **`color-mix()` and `oklch()`** for hover and disabled shades derived from one brand colour:
+
+  ```css
+  .button:hover {
+    background: color-mix(in oklch, var(--accent), black 12%);
+  }
+  ```
+
+- **`light-dark()`** for theme colours in one declaration, with `color-scheme: light dark`.
+- **`field-sizing: content`**, which makes a textarea grow with its text. Support is still limited, but it degrades to a normal textarea, so I use it as an enhancement (the contact form on this site does).
+- **`@property`** to register typed custom properties, so you can transition a gradient angle or a number.
+
+---
+
+## How I decide: CSS or JavaScript?
+
+My rule now:
+
+1. **If it's about layout, visibility, or a simple state change, try CSS first.**
+2. **If it needs data, business logic, or precise sequencing, use JavaScript**, and keep it small.
+3. **If the CSS feature isn't everywhere yet, ask what the fallback looks like.** If the fallback is "it just doesn't animate" or "it's a bit less polished", ship it. If the fallback is "it's broken", wait or add a polyfill.
+
+Every feature in this post replaces JavaScript I used to write by hand: fewer listeners, fewer effects, fewer dependencies. The platform is doing more of the work, and the best code is the code you don't ship.

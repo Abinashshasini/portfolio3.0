@@ -1,0 +1,168 @@
+---
+title: 'Rebuilding My Portfolio for 2027: Server-First, Motion Second'
+date: '2026-12-14'
+description: 'A case study of taking an award-style portfolio from a client-rendered animation showcase to a fast, server-rendered site, without losing the feel. Real numbers, real bugs, and what I would do again.'
+---
+
+My old portfolio looked good in a screen recording and felt slow in real life. It had everything award-site portfolios have: a preloader, giant type, magnetic buttons, film grain, dark panels sliding over light ones. It also shipped every section as a client component, ran a full-screen SVG noise filter on every scroll frame, and showed projects as heavy images.
+
+This year I rebuilt it. The goal was simple to say and harder to do: **keep the feel, lose the weight**, and change what the site is about. Less "here is my tech stack", more "here are products I've shipped".
+
+This post is the honest version of how that went.
+
+---
+
+## Start by measuring, not redesigning
+
+Before touching a pixel I wrote down what the browser was actually doing. Three things stood out:
+
+1. **Everything was client-side.** Every section was a `'use client'` component, mostly so it could run a GSAP animation on mount. The HTML arrived mostly empty and the content waited for JavaScript.
+2. **The grain was expensive.** A fixed, full-screen layer used an SVG `feTurbulence` filter. Filters like that are repainted when the page scrolls, on every frame, on every device.
+3. **The media was huge.** Project visuals were large images, and the screen recording of my app Polish was a 30 MB GIF.
+
+None of this was visible in a desktop Lighthouse run on a fast machine. All of it was visible on a mid-range phone.
+
+---
+
+## Phase 1: the cheap, boring wins
+
+The first pass changed almost nothing visually:
+
+- **The 30 MB GIF became a 765 KB MP4** plus a 16 KB WebP poster. GIF is a terrible video format; a short H.264 clip is smaller by more than an order of magnitude.
+- **The noise filter became a tiny tiled PNG.** I compared the two side by side and matched the opacity, so it looked the same while no longer forcing a repaint on scroll. (I later removed the grain entirely; flat colour made the accent pop more.)
+- **One smooth-scroll instance.** There were two Lenis setups fighting each other. Now there is one, synced to GSAP's ScrollTrigger.
+- **The preloader plays once per session** and is skipped entirely for people who prefer reduced motion.
+- **Fonts moved to `next/font`**, so there is no render-blocking Google Fonts request.
+
+Small things, but they compound.
+
+---
+
+## Phase 2: server components by default
+
+The real change was architectural. In Next.js with the App Router, components are server components unless you opt out. My site had opted out everywhere, just to animate.
+
+The fix was to separate **markup** from **motion**. Each section became a server component that renders plain HTML. Animation moved into one tiny client component that renders nothing:
+
+```tsx
+// Server component: just markup
+export default function AboutSection() {
+  return (
+    <section id="skills">
+      <h2 id="about_title">{splitIntoLetters('What I do /')}</h2>
+      {/* ...cards... */}
+      <Reveal target="#about_title" preset="letters" />
+    </section>
+  );
+}
+```
+
+```tsx
+'use client';
+// Renders nothing; animates server-rendered markup once it scrolls into view
+export default function Reveal({ target, preset }: RevealProps) {
+  useGSAP(() => {
+    const { from, to, start } = PRESETS[preset];
+    gsap.fromTo(target, from, {
+      ...to,
+      scrollTrigger: { trigger: target, start },
+    });
+  }, [target, preset]);
+  return null;
+}
+```
+
+Two details made this work well:
+
+- **The hidden "before" state lives in CSS**, not in JavaScript. The letters start translated down in the stylesheet, so the server-rendered HTML is already in the right starting position. No flash of visible content before hydration.
+- **There is a small vocabulary of presets** (`letters`, `words`, `fadeUp`, `mediaExpand`) instead of a bespoke timeline per section. Consistent motion is a design decision, not a side effect.
+
+The result: the home page's initial JavaScript dropped from about **277 KB to 230 KB gzipped**, and the blog stopped shipping post bodies as JavaScript at all. Posts are rendered on the server and arrive as HTML.
+
+---
+
+## Respect reduced motion everywhere
+
+If your site is motion-heavy, `prefers-reduced-motion` is not optional. I handle it in three places:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+In GSAP, `gsap.matchMedia()` gives each branch its own context, so the reduced-motion branch can jump everything to its final state:
+
+```ts
+const mm = gsap.matchMedia();
+mm.add('(prefers-reduced-motion: reduce)', () => {
+  gsap.set(elements, { y: 0, opacity: 1, clipPath: 'none' });
+});
+mm.add('(prefers-reduced-motion: no-preference)', () => {
+  // the real animation
+});
+```
+
+And the product video shows its poster with native controls instead of autoplaying.
+
+---
+
+## Two bugs worth writing down
+
+### Turbopack picked the wrong project root
+
+The first error I hit was a CSS chunk that failed to load in development. The cause had nothing to do with my code: stray lockfiles in my home folder made Turbopack infer the *home directory* as the workspace root, so chunk paths were computed from the wrong place. Pinning the root fixed it:
+
+```js
+// next.config.mjs
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+
+export default {
+  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
+};
+```
+
+Lesson: when a bundler error mentions a path that looks too long, check what it thinks the root is.
+
+### `cloneElement` and server children
+
+My magnetic-hover component cloned its child to attach a ref. After moving its parent to a server component, development builds crashed with *"Element type is invalid... got: undefined"*. The production build was fine.
+
+Children passed from a server component into a client component are not always plain elements in development; they can arrive wrapped. Cloning the wrapper produced an element with no type. Normalising the children first fixed it:
+
+```js
+const [child] = React.Children.toArray(children);
+if (!React.isValidElement(child)) return children;
+return React.cloneElement(child, { ref: magnetic });
+```
+
+Lesson: **test the dev server, not just the production build.** They are different runtimes.
+
+---
+
+## Phase 3: change the subject
+
+Speed was half the job. The other half was positioning. The old site led with a list of technologies. The new one leads with products:
+
+- The hero says what I do in plain language and links to my latest writing.
+- "Selected work" is a product ledger with status (live, building, lab), role and year, not a carousel of screenshots.
+- Experience is a timeline with impact lines, next to a small card of real numbers.
+
+The visual system is deliberately small: one accent colour (a signal orange, used only for "live" things), a mono typeface for metadata, one display face for big moments, and hairline rules everywhere else. Every section uses the same pieces, which is why it finally feels like one site.
+
+---
+
+## What I'd do again
+
+1. **Measure on a real phone first.** Desktop numbers lie politely.
+2. **Server by default, client by exception.** Animation is a great reason to add a client island, not a reason to make the whole page client-side.
+3. **Put "before" states in CSS** so server HTML never flashes.
+4. **Keep a motion vocabulary**, and make reduced motion a first-class branch.
+5. **Test both runtimes.** Dev and prod fail differently.
+
+The site still has the preloader, the big type and the panels sliding over each other. It just doesn't make you pay for them anymore.

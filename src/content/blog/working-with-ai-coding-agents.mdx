@@ -1,0 +1,112 @@
+---
+title: 'How I Work With AI Coding Agents (and Where I Don’t)'
+date: '2026-12-08'
+description: 'A frontend engineer’s workflow with AI coding agents: what to delegate, how to brief, why verification is the real skill, and the decisions I keep for myself.'
+---
+
+A couple of years ago, AI in my editor meant autocomplete. Today I hand whole tasks to coding agents that read the codebase, run commands, edit files and check their own work. That changed my job less than the hype suggests, and more than the skeptics admit.
+
+This is how I actually use them, as a frontend engineer who ships to real users.
+
+---
+
+## The shift: from typing code to specifying and verifying it
+
+The most useful mental model I've found: **an agent is a fast, tireless engineer who just joined the team.** It is good at reading code and following patterns. It knows nothing about why things are the way they are, what the product is for, or what "good" looks like for this particular screen.
+
+So my time moved:
+
+- **Less** writing boilerplate, wiring props, converting files, chasing types.
+- **More** deciding what to build, writing clear briefs, and checking the result.
+
+If anything, the work got more senior. The hard parts of engineering were always judgement and verification. Agents make the easy parts cheaper, so the hard parts are a bigger share of the day.
+
+---
+
+## What I delegate
+
+Tasks that go well:
+
+- **Migrations and upgrades.** "Move these sections from client components to server components and keep the animations working." Repetitive, pattern-based, easy to verify.
+- **Mechanical refactors.** Renaming, extracting a shared component, replacing a dependency with a few lines of code.
+- **Debugging with a reproduction.** Agents are relentless at bisecting: comment out half the page, check, repeat.
+- **First drafts of UI** from a clear description and existing design tokens.
+- **Writing the tests and scripts I'd otherwise skip**, like a headless-browser script that screenshots every section at three viewport sizes.
+
+Tasks that go badly:
+
+- **Anything where "good" isn't written down.** "Make it look nicer" produces something generic. "Use the same card style as the work section, one accent colour, mono labels" produces something consistent.
+- **Decisions that need context the code doesn't contain.** Which metric matters, what the user is trying to do, what we promised another team.
+
+---
+
+## How I brief an agent
+
+A good brief looks a lot like a good ticket for a new teammate:
+
+1. **The goal, in user terms.** "The hero feels inconsistent with the other sections" is a better starting point than "change the font size".
+2. **Constraints.** Existing design tokens, components to reuse, things that must not change, performance budgets.
+3. **What I've already ruled out**, so it doesn't spend time rediscovering it.
+4. **How to verify.** "Run the production build, check the dev server too, screenshot desktop and mobile, and confirm there are no console errors."
+
+The last point is the one people skip, and it's the one that matters most.
+
+---
+
+## Verification is the real skill
+
+An agent's mistakes come back in the same confident tone as its successes. "Done, all working" means nothing until something has actually been checked.
+
+What I ask for, every time:
+
+- **The build passes**, with types checked.
+- **The change is seen, not assumed.** For UI work, that means screenshots at real viewport sizes, including mobile and reduced motion. A layout bug that's obvious in a screenshot is invisible in a diff.
+- **Both runtimes are tested.** A real example from rebuilding my portfolio: a change passed the production build but crashed the development server with *"Element type is invalid"*. The bug only existed in the dev runtime. The fix was small. Finding it required reproducing it in a copy of the project and narrowing it down section by section. Now "check the dev server too" is part of every brief.
+- **Interactions are exercised.** For a form: submit it empty, check the errors appear and focus moves, fill it in, and submit with the network request intercepted so nothing real is sent.
+
+I also read every diff before it's committed. Not skim: read. If I can't explain a change, it doesn't go in.
+
+---
+
+## Facts vs. fluent guesses
+
+Agents are very good at producing plausible text, and that includes plausible *facts*. When an agent writes copy for a portfolio, a commit message, or documentation, I watch for:
+
+- **Invented numbers.** "Improved performance by 40%" needs a source. If there isn't one, it goes.
+- **Invented history.** Dates, job titles, what a product does. These should come from somewhere real, like git history, a changelog or the product itself.
+- **Confident API claims.** Browser support and library APIs change quickly. "Check MDN" beats "trust the model".
+
+The same rule I'd apply to a human teammate: claims need evidence.
+
+---
+
+## Where I don't use agents
+
+- **Product and design taste.** An agent can implement a direction beautifully. Choosing the direction is my job.
+- **Security-sensitive code** without a careful line-by-line review: auth, payments, anything that handles secrets.
+- **Anything I'm trying to learn deeply.** If I want to understand how something works, I write it myself first. Delegating too early means I can't review the agent's work later.
+- **Pushing, publishing or deploying** without my explicit say-so. Agents prepare; I ship.
+
+---
+
+## A typical session
+
+Here's what working on this site with an agent actually looked like:
+
+1. I described the problem: *"These two sections still have the old design; my friend's site has a nice card grid, take inspiration but keep my identity."*
+2. The agent read the existing components and design tokens, looked at the reference, and proposed a direction consistent with the rest of the site.
+3. It implemented the change, ran the build and type checks, and took screenshots at desktop, tablet and mobile sizes.
+4. The screenshots exposed a real bug (a sticky panel hiding its own heading once the content got taller), which it fixed and re-verified.
+5. It found real dates and impact numbers in the git history instead of inventing them, and flagged the copy it had written so I could change it.
+6. My part: review the diff and the screenshots, and rewrite any copy that doesn't sound like me.
+
+That loop of **brief, implement, verify visually, review** is the workflow. The agent made it fast. The judgement stayed mine.
+
+---
+
+## What I'd tell a frontend engineer in 2027
+
+- **Get good at writing briefs.** Clear goals, constraints and verification steps are now a core engineering skill.
+- **Invest in verification tooling.** Screenshot scripts, type checks, fast builds, and tests that exercise real interactions pay back every day.
+- **Keep your fundamentals sharp.** You can only review what you understand. Agents make deep knowledge of the platform *more* valuable, not less.
+- **Own the decisions.** Let the agent type. You decide what's true, what's good, and what ships.
