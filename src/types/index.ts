@@ -71,7 +71,8 @@ export type TReviewsData = {
   id: string;
   review: string;
   name: string;
-  designation: string;
+  role: string;
+  company: string;
   photo: StaticImageData;
   href: string;
 };

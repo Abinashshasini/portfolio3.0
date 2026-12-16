@@ -1,27 +1,73 @@
+import Image from 'next/image';
 import Reveal from '@/components/motion/reveal';
-import { handleSplitWords } from '@/utils/split';
-import ReviewsCard from './reviews-card';
+import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
 import { reviewsData } from '@/utils';
-import { TReviewsData } from '@/types';
 import classes from './style.module.scss';
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Reviews: what people I've shipped with say. Each quote is a figure with a
+ * large signal quote mark, the words, and who said it (linked to their page).
+ */
 const Reviews = () => {
   return (
     <section className={`section-padding ${classes.container}`} id="reviews">
-      <div className={classes.reviewsHeading}>
-        <p>(&nbsp;Reviews&nbsp;)</p>
-        <p>
+      <div className={classes.heading}>
+        <div>
+          <p className={`mono ${classes.eyebrow}`}>( reviews )</p>
+          <h2 id="reviews_heading-title" aria-label="Kind words">
+            {handleSplitPhrase('Kind words /', 'reviews_heading-title')}
+            <sup className="mono">{pad(reviewsData.length)}</sup>
+          </h2>
+        </div>
+        <p className={classes.intro}>
           {handleSplitWords(
-            "Here's what my peers have to say about our collaborative experience together /",
-            'reviews--heading'
+            'From people I’ve shipped with at Justdial: product, architecture and engineering.',
+            'reviews_heading-description'
           )}
         </p>
       </div>
 
-      {reviewsData.map((element: TReviewsData) => (
-        <ReviewsCard data={element} key={element.id} />
-      ))}
-      <Reveal target="#reviews--heading" preset="words" />
+      <ul className={classes.grid}>
+        {reviewsData.map((item, index) => (
+          <li key={item.id} data-review-card>
+            <figure className={classes.card}>
+              <div className={classes.cardTop}>
+                <span className={classes.mark} aria-hidden="true">
+                  “
+                </span>
+                <span className={`mono ${classes.index}`}>
+                  {pad(index + 1)} / {pad(reviewsData.length)}
+                </span>
+              </div>
+              <blockquote>
+                <p>{item.review}</p>
+              </blockquote>
+              <figcaption className={classes.author}>
+                <Image
+                  src={item.photo}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className={classes.avatar}
+                />
+                <span>
+                  <a href={item.href} target="_blank" rel="noreferrer">
+                    {item.name} <span aria-hidden="true">↗</span>
+                  </a>
+                  <span className={`mono ${classes.role}`}>
+                    {item.role} · {item.company}
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+
+      <Reveal target="#reviews_heading-title" preset="letters" />
+      <Reveal target="#reviews_heading-description" preset="words" />
       <Reveal target="[data-review-card]" preset="fadeUp" each />
     </section>
   );

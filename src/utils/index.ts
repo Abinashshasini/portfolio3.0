@@ -1,4 +1,4 @@
-import { TCapability, TExperienceData, TProduct } from '@/types';
+import { TCapability, TExperienceData, TProduct, TReviewsData } from '@/types';
 import sideMenuSvg from '../../public/assets/images/sidemenu.svg';
 import ShubhamPhoto from '../../public/assets/images/shubham.png';
 import AsutoshPhoto from '../../public/assets/images/ashutosh.jpeg';
@@ -195,22 +195,24 @@ export const navItems = [
   { id: '#05@', title: 'Contact', href: '/#contact' },
 ];
 
-export const reviewsData = [
+export const reviewsData: TReviewsData[] = [
   {
     id: '#01',
     review:
       "Abinash is a fantastic addition to any team. We've worked together at Justdial on multiple projects, and I can vouch for his dedication and willingness to go the extra mile whenever needed. His contributions are consistently valuable, and I highly recommend collaborating with someone as reliable and hardworking as Abinash.",
     name: 'Shubham Singla',
-    designation: 'Product Manager @justdial.com',
+    role: 'Product Manager',
+    company: 'Justdial',
     photo: ShubhamPhoto,
     href: 'https://shubhamsingla807.github.io',
   },
   {
     id: '#02',
     review:
-      "Collaborating with — Abinash at Justdial was seamless. His knack for bug-solving and time management made our projects run like clockwork. I highly recommend Abinash as a reliable and diligent developer who elevates any team he's a part of.",
+      "Collaborating with Abinash at Justdial was seamless. His knack for bug-solving and time management made our projects run like clockwork. I highly recommend Abinash as a reliable and diligent developer who elevates any team he's a part of.",
     name: 'Ashutosh Verma',
-    designation: 'Solution Architect @justdial.com',
+    role: 'Solution Architect',
+    company: 'Justdial',
     photo: AsutoshPhoto,
     href: 'https://www.linkedin.com/in/ashutosh-is-here/',
   },
