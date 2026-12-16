@@ -145,7 +145,7 @@ export const experienceData: TExperienceData[] = [
   {
     id: '#01',
     company: 'justdial.com',
-    position: 'Software Engineer',
+    position: 'Software Development Engineer',
     location: 'Bangalore, India',
     href: 'https://www.justdial.com',
     period: 'Feb 2022 — now',
@@ -162,7 +162,7 @@ export const experienceData: TExperienceData[] = [
     id: '#02',
     company: 'thinkzone.in',
     position: 'Software Developer',
-    location: 'Cuttack, India',
+    location: 'Bhubaneswar, India',
     href: 'https://thinkzone.in',
     period: 'Feb 2021 — Jan 2022',
     description: 'Cross-platform mobile apps and data-heavy web tools.',
@@ -175,8 +175,9 @@ export const experienceData: TExperienceData[] = [
   {
     id: '#03',
     company: 'Exposys Data Labs',
-    position: 'Software Developer Intern',
-    period: '2020 — 2021',
+    position: 'Software Development Intern',
+    location: 'Hyderabad, India',
+    period: 'Dec 2020 — Jan 2021',
     description: 'Where I learned React, and shipped my first real app.',
     highlights: [
       'Built a translator for 30+ languages on IBM Watson, Next.js and Express, deployed on Vercel.',
