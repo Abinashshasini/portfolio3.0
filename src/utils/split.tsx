@@ -4,7 +4,7 @@ export const handleSplitLetters = (
   id: string,
   wordIndex: number = 0,
 ) => {
-  let letters: React.JSX.Element[] = [];
+  const letters: React.JSX.Element[] = [];
   word.split('').forEach((letter: string, index: number) => {
     letters.push(
       <span id={id} key={`w${wordIndex}_l${index}`}>
@@ -26,7 +26,7 @@ export const handleSplitPhrase = (
   id: string,
   className?: string,
 ) => {
-  let body: React.JSX.Element[] = [];
+  const body: React.JSX.Element[] = [];
   _phrase.split(' ').forEach((word: string, index: number) => {
     const letters = handleSplitLetters(word, id, index);
     body.push(
@@ -44,7 +44,7 @@ export const handleSplitWords = (
   id: string,
   className?: string,
 ) => {
-  let body: React.JSX.Element[] = [];
+  const body: React.JSX.Element[] = [];
   _phrase.split(' ').forEach((word: string, index: number) => {
     body.push(
       <span className={className} key={`wordwrap_${index}`}>

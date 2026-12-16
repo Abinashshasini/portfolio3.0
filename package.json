@@ -6,7 +6,7 @@
     "dev": "velite && next dev",
     "build": "velite && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

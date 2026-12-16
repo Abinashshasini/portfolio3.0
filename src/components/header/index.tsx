@@ -1,6 +1,7 @@
 'use client';
 import { FC, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useLenis } from 'lenis/react';
@@ -59,13 +60,13 @@ const Header: FC = () => {
       {!showMenuButton && (
         <>
           <Magnetic>
-            <a href="/" className={classes.wordmark} aria-label="Abinash Shasini, home">
+            <Link href="/" className={classes.wordmark} aria-label="Abinash Shasini, home">
               <span className={classes.copy}>©</span>
               <span className={classes.name}>
                 <span>Abinash</span>
                 <span>Shasini</span>
               </span>
-            </a>
+            </Link>
           </Magnetic>
           <nav aria-label="Primary">
             <ul className={classes.menuContainer}>

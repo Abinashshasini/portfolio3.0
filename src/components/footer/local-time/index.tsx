@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 const format = () =>
   new Date().toLocaleString('en-US', {
@@ -9,18 +9,17 @@ const format = () =>
     timeZone: 'Asia/Kolkata',
   });
 
+/** Re-read the clock every 30 s; minute precision is all it shows */
+const subscribe = (onTick: () => void) => {
+  const id = setInterval(onTick, 30_000);
+  return () => clearInterval(id);
+};
+
 /**
- * Live Bangalore time. Rendered on the client only: the page is prerendered
- * at build time, so a server value would be frozen at the build's clock.
+ * Live Bangalore time. Empty on the server: the page is prerendered at build
+ * time, so a server value would be frozen at the build's clock.
  */
 export default function LocalTime() {
-  const [time, setTime] = useState('');
-
-  useEffect(() => {
-    setTime(format());
-    const id = setInterval(() => setTime(format()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
+  const time = useSyncExternalStore(subscribe, format, () => '');
   return <span suppressHydrationWarning>{time}</span>;
 }

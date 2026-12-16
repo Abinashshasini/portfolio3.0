@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import classes from './style.module.scss';
 
 type Props = {
@@ -16,15 +17,11 @@ type Props = {
 export default function AutoplayVideo({ src, poster, label }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setReduceMotion(true);
-      return;
-    }
+    if (!video || reduceMotion) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -35,7 +32,7 @@ export default function AutoplayVideo({ src, poster, label }: Props) {
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [reduceMotion]);
 
   return (
     <div className={classes.videoFrame}>

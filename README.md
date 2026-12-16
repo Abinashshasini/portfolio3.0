@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Abinash Shasini · Portfolio
 
-## Getting Started
+My personal site: selected work, what I do, experience, and **Engineering Logs**, a blog about building for the web.
 
-First, run the development server:
+**Live:** https://portfolio3-0-gold.vercel.app
+
+## Stack
+
+- **Next.js 16** (App Router, Turbopack) and **React 19**. Pages are server components, with small client islands for motion and forms.
+- **GSAP + ScrollTrigger** for scroll reveals, **Lenis** for smooth scrolling, **Framer Motion** for the side menu. All of it respects `prefers-reduced-motion`.
+- **Velite** turns the MDX posts in `src/content/blog` into typed data at build time; **rehype-pretty-code** highlights code.
+- **Sass modules** for styling; fonts are self-hosted with `next/font`.
+- Deployed on **Vercel**, with Vercel Analytics.
+
+## Getting started
+
+Requires Node 20+ and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script          | What it does                                      |
+| --------------- | ------------------------------------------------- |
+| `npm run dev`   | Builds the posts with Velite, then starts dev     |
+| `npm run build` | Builds the posts, then the production build       |
+| `npm run start` | Serves the production build                       |
+| `npm run lint`  | ESLint (flat config with the Next.js rules)       |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Velite runs once at startup, so restart `npm run dev` after adding or editing a post.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Common changes
 
-## Learn More
+**Add a blog post.** Create `src/content/blog/<slug>.mdx`:
 
-To learn more about Next.js, take a look at the following resources:
+```mdx
+---
+title: 'Post title'
+date: '2027-01-15'
+description: 'One or two sentences for the list, link previews and RSS.'
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Write the post in MDX.
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+The file name becomes the URL (`/blogs/<slug>`). The post shows up on the blog, in the hero's "latest log" card, in the sitemap and in the RSS feed, and it gets its own link-preview image.
 
-## Deploy on Vercel
+**Add or reorder a project.** Edit `productsData` in `src/utils/index.ts`. Selected Work follows that order. Each entry can have a video (`public/assets/videos/*.mp4`, 1280×720, muted loop) and a poster (`public/assets/images/*.webp`, imported at the top of the file). Set `client: true` for client work with private code, and `repo` for a public GitHub link.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Change contact details or socials.** `contactEmail` and `socialLinks` in `src/utils/index.ts` feed the footer, the side menu and the structured data.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Configuration
+
+| Variable               | Default                                  | Used for                                       |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | `https://portfolio3-0-gold.vercel.app`   | Canonical URLs, link previews, sitemap, RSS    |
+
+Set it when the site moves to a custom domain.
+
+## Project docs
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the app is put together, section by section, plus the upgrade guide.
+- [DESIGN_PLAN.md](DESIGN_PLAN.md): the design direction and the decisions behind each change.

@@ -45,6 +45,8 @@ const Magnetic = ({ children }) => {
   const [child] = React.Children.toArray(children);
   if (!React.isValidElement(child)) return children;
 
+  // Hands the ref object to the child; .current is only read in the effect.
+  // eslint-disable-next-line react-hooks/refs
   return React.cloneElement(child, { ref: magnetic });
 };
 
