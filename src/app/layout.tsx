@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { League_Gothic } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
+import SmoothScroll from '@/components/smooth-scroll';
 import './globals.css';
 
 const roboto = localFont({
@@ -26,11 +28,19 @@ const roboto = localFont({
       style: 'normal',
     },
   ],
+  display: 'swap',
+});
+
+/** Display font, self-hosted by next/font (replaces the render-blocking CSS @import) */
+const leagueGothic = League_Gothic({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-league-gothic',
 });
 
 export const metadata: Metadata = {
   title: 'Abinash Shasini Software Developer',
-  description: "Abinash shasini's personal portfolio websit",
+  description: "Abinash shasini's personal portfolio website",
 };
 
 export default function RootLayout({
@@ -40,14 +50,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={roboto.className}>
-        <svg className="grainyBg">
-          <filter id="grainy">
-            <feTurbulence type="turbulence" baseFrequency="0.5"></feTurbulence>
-            <feColorMatrix type="saturate" values="0"></feColorMatrix>
-          </filter>
-        </svg>
-        {children}
+      <body className={`${roboto.className} ${leagueGothic.variable}`}>
+        <SmoothScroll>{children}</SmoothScroll>
         <Analytics />
       </body>
     </html>

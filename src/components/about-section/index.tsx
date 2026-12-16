@@ -1,7 +1,7 @@
 import React, { memo, useMemo } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SkillCard from './skills-card';
 import { skillsData } from '@/utils';
 import { TAboutData } from '@/types';
@@ -35,7 +35,6 @@ const AboutSection = () => {
         stagger: 0.01,
         opacity: 1,
         ease: 'power3.inOut',
-        scrub: true,
       });
     });
 

@@ -2,10 +2,10 @@ import hero from '../../public/assets/images/hero.svg';
 import shape1 from '../../public/assets/images/shape1.svg';
 import shape2 from '../../public/assets/images/shape2.svg';
 import shape3 from '../../public/assets/images/shape3.svg';
-import project1 from '../../public/assets/images/project1.png';
-import project2 from '../../public/assets/images/project2.svg';
-import project3 from '../../public/assets/images/project3.png';
-import project4 from '../../public/assets/images/project4.svg';
+import project1 from '../../public/assets/images/project1.webp';
+import project2 from '../../public/assets/images/project2.webp';
+import project3 from '../../public/assets/images/project3.webp';
+import project4 from '../../public/assets/images/project4.webp';
 import logo from '../../public/assets/images/logo.svg';
 import skills from '../../public/assets/images/skills.svg';
 import sideMenuSvg from '../../public/assets/images/sidemenu.svg';
@@ -83,7 +83,7 @@ export const projectData = [
       "Created an immersive 3D data-flow visualization using React Three Fiber (R3F) and Three.js to simulate packet travel across network layers.",
   },
  {
-    id: '#01',
+    id: '#03',
     img: project3,
     year: 2024,
     technology: [next, node, typescript, html, css],

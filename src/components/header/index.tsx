@@ -4,24 +4,27 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { LogoIcn, navItems } from '@/utils';
 import { AnimatePresence } from 'framer-motion';
+import { useLenis } from 'lenis/react';
 import SideMenu from '../menu';
 import Magnetic from '@/commons/magnetic';
 import classes from './style.module.scss';
 import { TNavData } from '@/types';
 
-const Header: FC = () => {
+const Header: FC<{ isLoading: boolean }> = ({ isLoading }) => {
+  const lenis = useLenis();
   /** Required states and refs */
   const [showMenuButton, setShowMenuButton] = useState<boolean>(false);
   const [showSideMenu, setShowSideMenu] = useState<boolean>(false);
 
-  /** GSAP hook for animation of list elements */
+  /** Animate the nav items in once the preloader has lifted */
   useGSAP(() => {
+    if (isLoading) return;
     gsap.fromTo(
       '#hero_list-item',
       { y: 20 },
-      { y: 0, delay: 3.3, stagger: 0.1, duration: 0.5 }
+      { y: 0, delay: 0.6, stagger: 0.1, duration: 0.5 }
     );
-  }, []);
+  }, [isLoading]);
 
   /** Function to keep track of page scroll to show the hamburger menu */
   const handleScroll = () => {
@@ -31,18 +34,12 @@ const Header: FC = () => {
       setShowMenuButton(false);
     }
   };
-  /** Effect to fix the body to prevent scroling when sidebar is present */
+  /** Pause smooth scrolling while the side menu is open */
   useEffect(() => {
-    (async () => {
-      const Lenis = (await import('@studio-freight/lenis')).default;
-      const lenis = new Lenis();
-      if (showSideMenu) {
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = 'auto';
-      }
-    })();
-  }, [showSideMenu]);
+    if (!lenis) return;
+    if (showSideMenu) lenis.stop();
+    else lenis.start();
+  }, [showSideMenu, lenis]);
 
   /** Effect to add scroll event listener */
   useEffect(() => {

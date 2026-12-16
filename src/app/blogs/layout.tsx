@@ -1,5 +1,3 @@
-'use client';
-import { useEffect } from 'react';
 import styles from './blogs.module.scss';
 
 export default function BlogLayout({
@@ -7,19 +5,6 @@ export default function BlogLayout({
 }: {
   children: React.ReactNode;
 }) {
-  useEffect(() => {
-    (async () => {
-      const Lenis = (await import('@studio-freight/lenis')).default;
-      const lenis = new Lenis();
-
-      function raf(time: number) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      }
-      requestAnimationFrame(raf);
-    })();
-  }, []);
-
   return (
     <div className={styles.blogLayout}>
       {/* Main Content */}

@@ -1,6 +1,6 @@
 import React from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { handleSplitWords } from '@/utils/split';
 import ReviewsCard from './reviews-card';
@@ -23,7 +23,6 @@ const Reviews = () => {
       stagger: 0.011,
       opacity: 1,
       ease: 'power3.inOut',
-      scrub: true,
     });
   }, []);
 

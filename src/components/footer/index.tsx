@@ -4,7 +4,7 @@ import { BiSolidMobileVibration } from 'react-icons/bi';
 import { IoNewspaper } from 'react-icons/io5';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
 import Magnetic from '@/commons/magnetic';
 import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
@@ -37,7 +37,6 @@ const FooterSection = () => {
       stagger: 0.011,
       opacity: 1,
       ease: 'power3.inOut',
-      scrub: true,
     });
   }, []);
 

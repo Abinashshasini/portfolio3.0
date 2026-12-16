@@ -3,7 +3,7 @@ import React from 'react';
 import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowIcon, HeroSVG } from '@/utils';
 import Magnetic from '@/commons/magnetic';
 import { handleSplitPhrase } from '@/utils/split';

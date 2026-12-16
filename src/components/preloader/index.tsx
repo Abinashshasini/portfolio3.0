@@ -19,6 +19,13 @@ const words = [
   'ନମସ୍କାର',
 ];
 
+/** Timing of the greeting cycle. The page lifts the preloader after PRELOADER_MS. */
+const FIRST_WORD_MS = 600;
+const WORD_MS = 90;
+export const PRELOADER_MS = FIRST_WORD_MS + WORD_MS * (words.length - 1) + 200;
+/** sessionStorage key: the preloader is shown once per browser session */
+export const PRELOADER_SEEN_KEY = 'preloader-seen';
+
 const Preloader: FC = () => {
   /** Required states for preloader component */
   const [index, setIndex] = useState(0);
@@ -53,15 +60,14 @@ const Preloader: FC = () => {
     });
   }, []);
 
-  /** Effect to change the word in every 150ms */
+  /** Effect to cycle through the greetings */
   useEffect(() => {
     if (index == words.length - 1) return;
-    setTimeout(
-      () => {
-        setIndex(index + 1);
-      },
-      index == 0 ? 1000 : 150
+    const id = setTimeout(
+      () => setIndex(index + 1),
+      index == 0 ? FIRST_WORD_MS : WORD_MS
     );
+    return () => clearTimeout(id);
   }, [index]);
 
   return (

@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaLocationArrow } from 'react-icons/fa';
 import { projectData } from '@/utils';
 import { handleSplitPhrase } from '@/utils/split';
@@ -51,12 +51,10 @@ const Projects = () => {
           >
             <div className={classes.projectDetailImg}>
               <Image
-                src={element.img.src}
-                alt="project image"
-                layout="responsive"
-                width={500}
-                height={300}
-                priority
+                src={element.img}
+                alt={`${element.title.trim()} preview`}
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                placeholder="blur"
               />
             </div>
             <h3>{element.title}</h3>

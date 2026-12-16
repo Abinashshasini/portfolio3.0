@@ -113,7 +113,7 @@ const ContactCard = () => {
         To:
         <span className={classes.email}>
           <Image
-            src={AbinashEmailPic.src}
+            src={AbinashEmailPic}
             alt="email_pic"
             width={36}
             height={36}

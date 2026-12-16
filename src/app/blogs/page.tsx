@@ -4,7 +4,7 @@ import { posts } from '.velite';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IoArrowForward } from 'react-icons/io5';
 import { handleSplitPhrase } from '@/utils/split';
 import styles from './blogs.module.scss';

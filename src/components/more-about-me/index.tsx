@@ -2,7 +2,7 @@
 import React, { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import { AbinashImage, ArrowDownIcon } from '@/utils';
 import { handleSplitPhrase, handleSplitWords } from '@/utils/split';
@@ -36,7 +36,6 @@ const MoreAboutMe = () => {
       stagger: 0.011,
       opacity: 1,
       ease: 'power3.inOut',
-      scrub: true,
     });
 
     gsap.fromTo(
@@ -62,13 +61,7 @@ const MoreAboutMe = () => {
   return (
     <section className={`section-padding ${classes.container}`}>
       <div className={classes.headingCnt}>
-        <Image
-          src={ArrowDownIcon.src}
-          alt="my personal photo"
-          width={50}
-          height={50}
-          priority
-        />
+        <Image src={ArrowDownIcon} alt="" width={50} height={50} />
         <h2 id="moreaboutme_heading-title" aria-hidden="true">
           {handleSplitPhrase(
             'Alittle bit about me /',
@@ -80,10 +73,11 @@ const MoreAboutMe = () => {
       <div className={classes.detailsWrp}>
         <div className={classes.imgCnt}>
           <Image
-            src={AbinashImage.src}
-            alt="my personal photo"
-            fill={true}
-            priority
+            src={AbinashImage}
+            alt="Abinash Shasini"
+            fill
+            sizes="(min-width: 1024px) 30vw, 100vw"
+            placeholder="blur"
           />
         </div>
 
