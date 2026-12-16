@@ -1,0 +1,124 @@
+/* 404: message over a large faded number, actions, then section links */
+
+$line: rgba(57, 54, 50, 0.14);
+
+.container {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(3rem, 2rem + 4vw, 6rem);
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.number {
+  position: absolute;
+  right: -2vw;
+  bottom: -6vw;
+  font-family: var(--font-league-gothic), sans-serif;
+  font-size: clamp(16rem, 8rem + 38vw, 52rem);
+  line-height: 0.8;
+  color: var(--bg-tertiary);
+  pointer-events: none;
+  user-select: none;
+}
+
+.content {
+  position: relative;
+  max-width: 58rem;
+}
+
+.eyebrow {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.heading {
+  font-size: clamp(2.75rem, 1.5rem + 5.5vw, 7rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -1px;
+}
+
+.lede {
+  margin-top: 1.75rem;
+  max-width: 36ch;
+  font-size: var(--text-base--large);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 2.5rem;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 1rem 1.75rem;
+  border-radius: 999px;
+  background: var(--black-primary);
+  color: var(--text-tertiary);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.3s var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--signal);
+    color: #fff;
+  }
+}
+
+.secondary {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0% 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+.sections {
+  position: relative;
+  padding-top: 1.5rem;
+  border-top: 1px solid $line;
+
+  p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.9rem;
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+
+  a {
+    color: var(--text-primary);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--signal);
+    }
+  }
+}
