@@ -1,154 +1,200 @@
-import hero from '../../public/assets/images/hero.svg';
-import shape1 from '../../public/assets/images/shape1.svg';
-import shape2 from '../../public/assets/images/shape2.svg';
-import shape3 from '../../public/assets/images/shape3.svg';
-import project1 from '../../public/assets/images/project1.webp';
-import project2 from '../../public/assets/images/project2.webp';
-import project3 from '../../public/assets/images/project3.webp';
-import project4 from '../../public/assets/images/project4.webp';
-import logo from '../../public/assets/images/logo.svg';
-import skills from '../../public/assets/images/skills.svg';
+import { TCapability, TExperienceData, TProduct } from '@/types';
 import sideMenuSvg from '../../public/assets/images/sidemenu.svg';
-import ArrowSvg from '../../public/assets/images/arrow.svg';
 import ShubhamPhoto from '../../public/assets/images/shubham.png';
 import AsutoshPhoto from '../../public/assets/images/ashutosh.jpeg';
 import AbinashPhoto from '../../public/assets/images/abinash.jpg';
 import ArrowDownSvg from '../../public/assets/images/arrowDown.svg';
 
-/** Skills images */
-import react from '../../public/assets/images/react.svg';
-import next from '../../public/assets/images/next.svg';
-import node from '../../public/assets/images/node.png';
-import tailwind from '../../public/assets/images/tailwind.svg';
-import three from '../../public/assets/images/three.svg';
-import typescript from '../../public/assets/images/typescript.svg';
-import gsap from '../../public/assets/images/gsap.svg';
-import html from '../../public/assets/images/html.svg';
-import css from '../../public/assets/images/css.svg';
+import polishPoster from '../../public/assets/images/polish-poster.webp';
+import cueclarityPoster from '../../public/assets/images/cueclarity-poster.webp';
+import jsEnginePoster from '../../public/assets/images/js-engine-poster.webp';
 import emailPic from '../../public/assets/images/email.png';
 
-export const HeroSVG = hero;
-export const LogoIcn = logo;
-export const skillsIn = skills;
 export const sideMenuImage = sideMenuSvg;
-export const ArrowIcon = ArrowSvg;
 export const ArrowDownIcon = ArrowDownSvg;
 export const AbinashImage = AbinashPhoto;
 export const AbinashEmailPic = emailPic;
 
-export const skillsData = [
+/**
+ * "What I do" grid. Six cards; the `highlight` one gets the signal accent
+ * and a badge, so keep exactly one.
+ */
+export const capabilitiesData: TCapability[] = [
   {
-    id: '#01',
-    title: 'Web Development',
+    id: '01',
+    title: 'Product frontends',
     description:
-      'I design seamless, user-friendly websites, pushing the limits of web development from start to finish to deliver engaging solutions.',
-    technology: ['React JS', 'JavaScript', 'Next JS'],
-    icon: shape1,
+      'Consumer and business web apps used at Justdial scale. I own features from the first sketch to the metrics after launch.',
+    tags: ['react', 'next.js', 'typescript'],
+    icon: 'interface',
   },
   {
-    id: '#02',
-    title: 'API Building',
+    id: '02',
+    title: 'Performance',
     description:
-      'I aim to enhance my digital infrastructure skills for dynamic web experiences. I excel in user-centric design and love creating engaging interfaces.',
-    technology: ['Node JS', 'MongodB', 'Express JS'],
-    icon: shape2,
+      'Speed is a feature. Small bundles, server rendering and a close eye on Core Web Vitals, because slow pages lose people.',
+    tags: ['web vitals', 'rsc', 'profiling'],
+    icon: 'speed',
   },
   {
-    id: '#03',
-    title: 'APP Creation',
+    id: '03',
+    title: 'Interface & motion',
     description:
-      'As a React Native developer, I create cross-platform apps for seamless user experiences. Passionate about mobile tech, I bring ideas to life through innovative app development.',
-    technology: ['React Native', 'Expo', 'Android/IOS Development'],
-    icon: shape3,
+      'Interfaces that feel considered: motion with a purpose, accessible by default, and calm when you ask for less.',
+    tags: ['gsap', 'css', 'a11y'],
+    icon: 'motion',
+  },
+  {
+    id: '04',
+    title: 'Desktop & mobile apps',
+    description:
+      'The same craft outside the browser. Electron on the desktop, React Native on phones, one codebase where it makes sense.',
+    tags: ['electron', 'react native', 'expo'],
+    icon: 'apps',
+  },
+  {
+    id: '05',
+    title: 'APIs, end to end',
+    description:
+      'Enough backend to ship a whole product myself: APIs, data models and the glue between them.',
+    tags: ['node.js', 'express', 'mongodb'],
+    icon: 'backend',
+  },
+  {
+    id: '06',
+    title: 'AI-native products',
+    description:
+      'LLM features that do one job well and stay out of the way. Small, useful tools first; the lab has more on the way.',
+    tags: ['llm apis', 'prompting', 'ollama'],
+    icon: 'ai',
+    highlight: 'now exploring',
   },
 ];
 
-export const projectData = [
+/**
+ * Selected work, in display order. Every project gets the full showcase:
+ * video (or poster), story, highlights, meta and links.
+ */
+export const productsData: TProduct[] = [
   {
-    id: '#01',
-    img: project1,
-    year: 2024,
-    technology: [next, typescript, html, css, tailwind],
-    title: ' JS Engine and Eventloop Simulation',
+    id: 'cueclarity',
+    name: 'CueClarity',
+    tagline: 'Turning ad clicks into career-counselling conversations.',
     description:
-      'Developed an interactive visualization of the JavaScript Runtime, simulating the interaction between the Call Stack, Web APIs, Callback Queue, and Microtask Queue.',
+      'A lead-generation site for a career-counselling practice in Navi Mumbai. Every page is built to move a visitor from a Google Ads click to a free WhatsApp consultation, and every step is measured.',
+    highlights: [
+      'A landing page per audience: school students, graduates, professionals and study abroad',
+      'WhatsApp-first calls to action on every screen, desktop and mobile',
+      'GA4 and Google Tag Manager events feeding Google Ads conversion tracking',
+      'Next.js front end with images served from Cloudinary',
+    ],
+    role: 'Design · Build · Analytics',
+    stack: ['next.js', 'ga4', 'gtm', 'google ads'],
+    status: 'live',
+    year: 2026,
+    href: 'https://www.cueclarity.com',
+    ctaLabel: 'Visit the live site',
+    client: true,
+    video: '/assets/videos/cueclarity.mp4',
+    poster: cueclarityPoster,
   },
   {
-    id: '#02',
-    img: project2,
-    year: 2023,
-    technology: [next, typescript, tailwind, react, css],
-    title: ' Network Journey 3D simulation.',
+    id: 'polish',
+    name: 'Polish',
+    tagline: 'Fix grammar and tone in any app, with one shortcut.',
     description:
-      "Created an immersive 3D data-flow visualization using React Three Fiber (R3F) and Three.js to simulate packet travel across network layers.",
-  },
- {
-    id: '#03',
-    img: project3,
-    year: 2024,
-    technology: [next, node, typescript, html, css],
-    title: 'Leetcode Clone.',
-    description:
-      'Crafted a LeetCode-inspired platform with ReactJS, NodeJS, and MongoDB, delivering a seamless coding experience. Learned full-stack development and database architecture.',
+      'A desktop writing assistant for Mac & Windows. Select text anywhere, pick a tone, replace. Bring your own model (OpenAI, Claude or Ollama), with keys encrypted on your device.',
+    highlights: [
+      'Works in any app: select text, press a shortcut, replace',
+      'Casual, Professional and Fun tones in one click',
+      'Result and Changes views, so every edit is easy to review',
+      'Bring your own OpenAI, Claude or Ollama key, encrypted on device',
+    ],
+    role: 'Design · Build · Ship',
+    stack: ['electron', 'llm apis', 'macos', 'windows'],
+    status: 'live',
+    version: 'v1.0.5',
+    year: 2026,
+    href: 'https://github.com/Abinashshasini/polish',
+    ctaLabel: 'View on GitHub',
+    video: '/assets/videos/polish.mp4',
+    poster: polishPoster,
   },
   {
-    id: '#04',
-    img: project4,
-    year: 2022,
-    technology: [react, next, tailwind, html, css],
-    title: 'Trivia Quiz App.',
+    id: 'js-engine',
+    name: 'JS Engine Visualizer',
+    tagline: 'See how JavaScript really runs, one step at a time.',
     description:
-      'Engineered a dynamic trivia quiz app using React.js, JavaScript, and trivia APIs, delivering an engaging and interactive experience for users while honing skills in frontend development and API integration.',
+      'An interactive visualizer for the JavaScript engine and event loop. Step through 16+ scenarios and watch execution contexts, memory, the call stack and the task queues change line by line, with an explanation for every step.',
+    highlights: [
+      'Call stack, memory, Web APIs and both task queues, animated side by side',
+      'Scenarios for hoisting, TDZ, closures, promises, async/await and garbage collection',
+      'Keyboard-driven: Space to step, P to play, R to reset',
+      'React 19 with the React Compiler, Vite, Tailwind CSS 4 and Framer Motion',
+    ],
+    role: 'Design · Build',
+    stack: ['react 19', 'vite', 'tailwind 4', 'framer motion'],
+    status: 'live',
+    year: 2026,
+    href: 'https://js-engine-simulation.vercel.app',
+    ctaLabel: 'Try it live',
+    repo: 'https://github.com/Abinashshasini/JS-engine-simulation',
+    video: '/assets/videos/js-engine.mp4',
+    poster: jsEnginePoster,
   },
 ];
 
-export const experienceData = [
+/** Experience timeline, newest first. The `current` role gets the live dot. */
+export const experienceData: TExperienceData[] = [
   {
     id: '#01',
     company: 'justdial.com',
     position: 'Software Engineer',
     location: 'Bangalore, India',
     href: 'https://www.justdial.com',
+    period: 'Feb 2022 — now',
+    current: true,
     description:
-      'Developing front-end mobile solutions (B2C, B2B) in Ecommerse Tech on React/Next.js framework and Javascript.',
+      'B2C and B2B front ends in e-commerce tech, on React and Next.js, for one of India\'s largest local-search platforms.',
+    highlights: [
+      'Web-vitals optimisation work made the app close to 30% faster.',
+      'Responsive, cross-browser UIs built hand in hand with design and backend.',
+    ],
+    stack: ['react', 'next.js', 'javascript', 'web vitals'],
   },
   {
     id: '#02',
     company: 'thinkzone.in',
-    location: 'Cuttack, India',
     position: 'Software Developer',
+    location: 'Cuttack, India',
     href: 'https://thinkzone.in',
-    description:
-      'Successfully migrated a full ionic angular mobile app to React native and maintianed core business requirements.',
+    period: 'Feb 2021 — Jan 2022',
+    description: 'Cross-platform mobile apps and data-heavy web tools.',
+    highlights: [
+      'Migrated a complete Ionic/Angular app to React Native, keeping every core flow intact.',
+      'Led a React reporting site with interactive data visualisations.',
+    ],
+    stack: ['react native', 'react', 'ionic'],
+  },
+  {
+    id: '#03',
+    company: 'Exposys Data Labs',
+    position: 'Software Developer Intern',
+    period: '2020 — 2021',
+    description: 'Where I learned React, and shipped my first real app.',
+    highlights: [
+      'Built a translator for 30+ languages on IBM Watson, Next.js and Express, deployed on Vercel.',
+    ],
+    stack: ['next.js', 'node.js', 'express'],
   },
 ];
 
 export const navItems = [
-  {
-    id: '#01@',
-    title: 'Blogs',
-    href: '/blogs',
-  },
-  {
-    id: '#02@',
-    title: 'Skills',
-    href: '/#skills',
-  },
-  {
-    id: '#03@',
-    title: 'Works',
-    href: '/#work',
-  },
-  {
-    id: '#04@',
-    title: 'About',
-    href: '/#about',
-  },
-  {
-    id: '#05@',
-    title: 'Contact',
-    href: '/#contact',
-  },
+  { id: '#01@', title: 'Work', href: '/#work' },
+  { id: '#02@', title: 'What I do', href: '/#skills' },
+  { id: '#03@', title: 'Experience', href: '/#experience' },
+  { id: '#04@', title: 'Blog', href: '/blogs' },
+  { id: '#05@', title: 'Contact', href: '/#contact' },
 ];
 
 export const reviewsData = [

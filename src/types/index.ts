@@ -1,29 +1,63 @@
 import { StaticImageData } from 'next/image';
 
-export type TAboutData = {
+export type TCapabilityIcon =
+  | 'interface'
+  | 'speed'
+  | 'motion'
+  | 'apps'
+  | 'backend'
+  | 'ai';
+
+/** One card in the "What I do" grid */
+export type TCapability = {
   id: string;
   title: string;
   description: string;
-  technology: string[];
-  icon: string;
+  tags: string[];
+  icon: TCapabilityIcon;
+  /** Accent card: what I'm pushing into right now */
+  highlight?: string;
 };
 
-export type TProjectData = {
+export type TProductStatus = 'live' | 'building' | 'lab';
+
+export type TProduct = {
   id: string;
-  title: string;
-  description: string;
-  technology: string[];
-  img: string;
+  name: string;
+  tagline: string;
+  /** Longer copy under the tagline */
+  description?: string;
+  role: string;
+  stack: string[];
+  status: TProductStatus;
+  version?: string;
   year: number;
+  href?: string;
+  video?: string;
+  poster?: StaticImageData;
+  /** Built for a client; the code is private */
+  client?: boolean;
+  /** "What I built" bullets */
+  highlights?: string[];
+  /** Primary CTA label, e.g. "Visit the live site" */
+  ctaLabel?: string;
+  /** Public source code, shown as a secondary link */
+  repo?: string;
 };
 
 export type TExperienceData = {
   id: string;
   company: string;
   position: string;
-  location: string;
-  href: string;
+  location?: string;
+  href?: string;
   description: string;
+  /** e.g. '2023 — now'. Omitted: the pill falls back to current/previous */
+  period?: string;
+  current?: boolean;
+  stack: string[];
+  /** Impact bullets, one line each, ideally with a number */
+  highlights?: string[];
 };
 
 export type TNavData = {

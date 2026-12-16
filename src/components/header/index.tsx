@@ -1,11 +1,10 @@
 'use client';
 import { FC, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useLenis } from 'lenis/react';
-import { LogoIcn, navItems } from '@/utils';
+import { navItems } from '@/utils';
 import { useIntro } from '@/components/intro';
 import Magnetic from '@/commons/magnetic';
 import classes from './style.module.scss';
@@ -59,20 +58,26 @@ const Header: FC = () => {
     <header className={classes.container}>
       {!showMenuButton && (
         <>
-          <a aria-label="Bake to Home">
-            <Magnetic>
-              <Image src={LogoIcn} alt="logo" width={100} height={100} />
-            </Magnetic>
-          </a>
-          <ul className={classes.menuContainer}>
-            {navItems.map((element: TNavData) => (
-              <a href={element.href} key={element.id}>
-                <Magnetic>
-                  <li id="hero_list-item">{element.title}</li>
-                </Magnetic>
-              </a>
-            ))}
-          </ul>
+          <Magnetic>
+            <a href="/" className={classes.wordmark} aria-label="Abinash Shasini, home">
+              <span className={classes.copy}>©</span>
+              <span className={classes.name}>
+                <span>Abinash</span>
+                <span>Shasini</span>
+              </span>
+            </a>
+          </Magnetic>
+          <nav aria-label="Primary">
+            <ul className={classes.menuContainer}>
+              {navItems.map((element: TNavData) => (
+                <li key={element.id} id="hero_list-item">
+                  <Magnetic>
+                    <a href={element.href}>{element.title}</a>
+                  </Magnetic>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </>
       )}
 

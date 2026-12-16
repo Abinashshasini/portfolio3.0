@@ -7,7 +7,7 @@ import classes from './style.module.scss';
 
 const Reviews = () => {
   return (
-    <section className={`section-padding ${classes.container}`}>
+    <section className={`section-padding ${classes.container}`} id="reviews">
       <div className={classes.reviewsHeading}>
         <p>(&nbsp;Reviews&nbsp;)</p>
         <p>

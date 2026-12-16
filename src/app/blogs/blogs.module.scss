@@ -3,17 +3,6 @@
   background: var(--black-primary);
   color: var(--text-tertiary);
   position: relative;
-
-  &::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.05;
-    background-image: url('/assets/images/noise.png');
-    background-size: 128px 128px;
-    z-index: 1000;
-  }
 }
 
 .nav {

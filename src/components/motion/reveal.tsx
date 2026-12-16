@@ -29,7 +29,24 @@ const PRESETS = {
     to: { y: 0, opacity: 1, duration: 1, ease: 'power3.inOut' },
     start: 'top 95%',
   },
-} as const;
+  /** Media opens up through a rounded mask, tied to scroll position */
+  mediaExpand: {
+    from: { clipPath: 'inset(14% 12% 14% 12% round 2.5rem)' },
+    to: { clipPath: 'inset(0% 0% 0% 0% round 1.25rem)', ease: 'none' },
+    start: 'top 95%',
+    end: 'top 30%',
+    scrub: 0.6,
+  },
+} as const satisfies Record<
+  string,
+  {
+    from: gsap.TweenVars | null;
+    to: gsap.TweenVars;
+    start: string;
+    end?: string;
+    scrub?: number | boolean;
+  }
+>;
 
 export type RevealPreset = keyof typeof PRESETS;
 
@@ -59,11 +76,14 @@ export default function Reveal({
   useGSAP(() => {
     const elements = gsap.utils.toArray<HTMLElement>(target);
     if (!elements.length) return;
-    const { from, to, start } = PRESETS[preset];
+    const { from, to, start, ...trigger } = PRESETS[preset] as (typeof PRESETS)[RevealPreset] & {
+      end?: string;
+      scrub?: number | boolean;
+    };
     const mm = gsap.matchMedia();
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
-      gsap.set(elements, { y: 0, opacity: 1 });
+      gsap.set(elements, { y: 0, opacity: 1, clipPath: 'none' });
     });
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -72,7 +92,9 @@ export default function Reveal({
         const tween: gsap.TweenVars = {
           ...to,
           ...vars,
-          ...(scroll && { scrollTrigger: { trigger: group[0], start } }),
+          ...(scroll && {
+            scrollTrigger: { trigger: group[0], start, ...trigger },
+          }),
         };
         if (from) gsap.fromTo(group, from, tween);
         else gsap.to(group, tween);

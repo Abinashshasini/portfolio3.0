@@ -11,36 +11,82 @@
   padding-top: 0;
   margin-top: 1.5rem;
 
-  & > a {
-    color: inherit;
-    text-decoration: inherit;
+  /* "© Abinash Shasini": on hover the © turns and the surname darkens */
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-decoration: none;
 
-    & > img {
-      width: 3rem;
-      height: auto;
+    .copy {
+      display: inline-block;
+      transition: rotate 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .name {
+      display: inline-flex;
+      gap: 0.3em;
+      overflow: hidden;
+      white-space: nowrap;
+
+      & > span:last-child {
+        color: #6b6762;
+        transition: color 0.3s;
+      }
+    }
+
+    &:hover {
+      .copy {
+        rotate: 360deg;
+      }
+
+      .name > span:last-child {
+        color: var(--text-primary);
+      }
     }
   }
 
+  /* Nav: hidden on phones (the menu button covers it), a row from tablet up */
   .menuContainer {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex-direction: column;
-    row-gap: 0.25rem;
-    cursor: pointer;
+    display: none;
+    list-style: none;
     color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
 
-    & > a {
+    & > li {
+      display: block;
+    }
+
+    a {
+      position: relative;
+      display: inline-block;
+      padding: 0.25rem 0;
+      font-size: 1rem;
+      font-weight: 500;
       color: inherit;
       text-decoration: none;
 
-      & > li {
-        list-style: none;
-        font-size: 1.125rem;
-        font-weight: 500;
-        display: block;
-        color: inherit;
+      /* Signal dot appears under the hovered item */
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -0.5rem;
+        width: 0.35rem;
+        height: 0.35rem;
+        border-radius: 50%;
+        background: var(--signal);
+        translate: -50% 0;
+        scale: 0;
+        transition: scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      &:hover::after {
+        scale: 1;
       }
     }
   }
@@ -52,7 +98,8 @@
     width: 3.6rem;
     height: 3.6rem;
     border-radius: 50%;
-    background-color: var(--bg-secondary);
+    background-color: var(--black-primary);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
     z-index: 99;
     display: flex;
     justify-content: center;
@@ -70,7 +117,7 @@
       width: 1.75rem;
       height: 2px;
       display: block;
-      background: var(--black-primary);
+      background: #fff;
       border-radius: 9999px;
       transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -101,29 +148,36 @@
   }
 }
 
+/* Phones: no inline nav, so the menu button is always there, top right */
+@media screen and (max-width: 759px) {
+  .container .hamBurgerMenu {
+    left: auto;
+    right: 1.25rem;
+    top: 1rem;
+    width: 3.2rem;
+    height: 3.2rem;
+
+    &[data-visible='false'] {
+      transform: scale(1);
+    }
+  }
+}
+
 @media screen and (min-width: 760px) {
   .container {
-    padding: 0 80px;
+    padding: 0 clamp(1.5rem, 1rem + 2vw, 3.75rem);
     margin-top: 2rem;
+    align-items: center;
 
-    & > a > img {
-      width: 4rem;
-      height: auto;
+    .menuContainer {
+      display: flex;
+      column-gap: clamp(1.5rem, 0.5rem + 2vw, 3rem);
     }
   }
 }
 
 @media screen and (min-width: 1280px) {
   .container {
-    .menuContainer {
-      flex-direction: row;
-      column-gap: 3.5rem;
-
-      & > li {
-        font-weight: 500;
-      }
-    }
-
     .hamBurgerMenu {
       left: 3rem;
       width: 4.5rem;

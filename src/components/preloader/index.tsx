@@ -3,17 +3,20 @@ import { FC, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import styles from './style.module.scss';
 
+/**
+ * A greeting journey across Indian languages that lands on Odia (home).
+ * English → Hindi → Kannada (Bangalore) → Tamil → Telugu → Malayalam →
+ * Bengali → Gujarati → Odia.
+ */
 const words = [
   'Hello',
   'नमस्ते',
   'ನಮಸ್ಕಾರ',
-  'హలో',
   'வணக்கம்',
-  'Bonjour',
-  'Ciao',
-  'Olà',
-  'やあ',
-  'Hallå',
+  'నమస్కారం',
+  'നമസ്കാരം',
+  'নমস্কার',
+  'નમસ્તે',
   'ନମସ୍କାର',
 ];
 

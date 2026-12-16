@@ -38,7 +38,14 @@ const Magnetic = ({ children }) => {
     };
   }, []);
 
-  return React.cloneElement(children, { ref: magnetic });
+  // Children passed from a server component can arrive as a lazy reference
+  // rather than a plain element (React dev mode does this when it chunks the
+  // RSC payload). Cloning a lazy node yields an element with an undefined
+  // type, so unwrap it first: Children.toArray resolves lazy children.
+  const [child] = React.Children.toArray(children);
+  if (!React.isValidElement(child)) return children;
+
+  return React.cloneElement(child, { ref: magnetic });
 };
 
 export default Magnetic;

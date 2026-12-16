@@ -8,8 +8,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
  * Hero animation, started when the intro preloader lifts:
- * - the text block rises, title letters slide up, descriptions and arrow fade in
- * - on scroll the text block fades and scales away (scrubbed)
+ * - headline letters rise out of their word masks, line by line
+ * - intro, now-building card and meta strip fade up after it
+ * - on scroll, while the dark panel slides over, the stage sinks and dims
  * Reduced motion: everything is shown in its final state.
  */
 export default function HeroMotion() {
@@ -18,60 +19,40 @@ export default function HeroMotion() {
   useGSAP(() => {
     if (isLoading) return;
     const mm = gsap.matchMedia();
+    const fadeIns = ['#hero_intro', '#hero_now_card', '#hero_meta'];
 
     mm.add('(prefers-reduced-motion: reduce)', () => {
       gsap.set('#hero_heading-text', { y: 0 });
-      gsap.set('#hero_description-text', { opacity: 0.7 });
+      gsap.set(fadeIns, { opacity: 1, y: 0 });
     });
 
-    mm.add(
-      {
-        isMobile: '(max-width: 720px) and (prefers-reduced-motion: no-preference)',
-        isDesktop: '(min-width: 721px) and (prefers-reduced-motion: no-preference)',
-      },
-      (context) => {
-        const { isMobile, isDesktop } = context.conditions as Record<string, boolean>;
-        if (!isMobile && !isDesktop) return;
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const tl = gsap.timeline({ delay: 0.15 });
+      tl.to('#hero_heading-text', {
+        y: 0,
+        stagger: 0.025,
+        duration: 1.1,
+        ease: 'expo.out',
+      }).fromTo(
+        fadeIns,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out' },
+        0.45
+      );
 
-        gsap.to('#hero_text_cnt', {
-          scrollTrigger: {
-            trigger: '#hero_text_cnt',
-            start: 'bottom 95%',
-            end: '100% 30%',
-            scrub: true,
-          },
-          opacity: 0,
-          y: isMobile ? 80 : 120,
-          scale: 0.9,
-        });
-
-        gsap.fromTo(
-          '#hero_text_cnt',
-          { y: 400 },
-          { y: 0, duration: 1.2, ease: 'power1.inOut', delay: 0.1 }
-        );
-
-        gsap.to('#hero_heading-text', {
-          y: 0,
-          stagger: 0.02,
-          duration: 1,
-          ease: 'power2.out',
-          delay: 0.5,
-        });
-
-        gsap.fromTo(
-          '#hero_arrow_icn',
-          { opacity: 0, scale: 0.3, y: 30 },
-          { y: 0, scale: 1, delay: 1.5, duration: 0.8, opacity: 1, ease: 'power1.inOut' }
-        );
-
-        gsap.fromTo(
-          '#hero_description-text',
-          { y: 50, opacity: 0 },
-          { opacity: 0.7, duration: 1, y: 0, delay: 1 }
-        );
-      }
-    );
+      gsap.to('#hero_stage', {
+        scrollTrigger: {
+          trigger: '#hero',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+        },
+        yPercent: 12,
+        scale: 0.94,
+        opacity: 0.25,
+        ease: 'none',
+      });
+    });
 
     return () => mm.revert();
   }, [isLoading]);

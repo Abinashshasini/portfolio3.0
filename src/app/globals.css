@@ -5,13 +5,17 @@
     --text-secondary: rgb(162, 158, 154);
     --text-tertiary: rgb(209, 209, 199);
     --text-base-deep: #a29e9a;
-    --bg-primary: #e8e8e3;
+    --bg-primary: #ffffff;
     --bg-secondary: #B3B3A3;
-    --bg-tertiary: #e1e1db;
+    --bg-tertiary: #f4f4f4;
     --text-base--large: clamp(1rem, 0.8571rem + 0.7143vi, 1.5rem);
     --text-base--small: clamp(1rem, 0.9286rem + 0.3571vi, 1.25rem);
     --text-base-medium: clamp(1.25rem, 1.0359rem + 1.0707vi, 1.9995rem);
     --heading-base-medium: clamp(3.5rem, 2.3571rem + 5.5143vi, 10.5rem);
+
+    /* Signal accent: only for "live" things (status dots, now-building chip,
+       playing indicator). Fill/dot use on light panels; text only on dark. */
+    --signal: #ff4f00;
 
     /* Motion tokens (CSS side; GSAP presets live in components/motion/reveal.tsx) */
     --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
@@ -57,26 +61,36 @@ body {
     background-color: var(--bg-primary);
 }
 
-body:after,
-body:before {
-    position: fixed;
-    left: 0;
-    top: 0;
-    content: "";
-    width: 100%;
-    height: 100%;
-    z-index: 3023023023020;
-    pointer-events: none;
-    opacity: 20%;
-    color: #aeae9d
+/* Data face: metadata, stacks, versions */
+.mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    letter-spacing: -0.01em;
+    text-transform: lowercase;
 }
 
-/* Film grain: a tiny pre-rendered tile instead of a live SVG feTurbulence
-   filter, which forced a full-screen repaint on every scroll frame. */
-body:before {
-    background-image: url('/assets/images/noise.png');
-    background-size: 128px 128px;
-    opacity: 7%;
+/* Pulsing "live" dot in the signal colour */
+.live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--signal);
+    flex-shrink: 0;
+}
+
+.live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: livePulse 2s var(--ease-out) infinite;
+}
+
+@keyframes livePulse {
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(2.8); opacity: 0; }
 }
 
 /* Common Classnames */

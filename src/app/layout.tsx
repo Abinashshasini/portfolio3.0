@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { League_Gothic } from 'next/font/google';
+import { Geist_Mono, League_Gothic } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import SmoothScroll from '@/components/smooth-scroll';
 import './globals.css';
@@ -38,6 +38,13 @@ const leagueGothic = League_Gothic({
   variable: '--font-league-gothic',
 });
 
+/** Data face: dates, stacks, versions, status labels */
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-mono',
+});
+
 export const metadata: Metadata = {
   title: 'Abinash Shasini Software Developer',
   description: "Abinash shasini's personal portfolio website",
@@ -50,7 +57,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${roboto.className} ${leagueGothic.variable}`}>
+      <body className={`${roboto.className} ${leagueGothic.variable} ${geistMono.variable}`}>
         <SmoothScroll>{children}</SmoothScroll>
         <Analytics />
       </body>
