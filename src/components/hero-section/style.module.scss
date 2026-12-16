@@ -44,7 +44,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
 .eyebrow {
   font-size: 0.8rem;
-  color: #6b6762;
+  color: var(--text-muted);
   margin-bottom: 1rem;
 }
 
@@ -217,7 +217,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   font-weight: 400;
   letter-spacing: 0;
   text-transform: lowercase;
-  color: #6b6762;
+  color: var(--text-muted);
   vertical-align: top;
   margin-left: 0.75rem;
   line-height: 1;
@@ -237,7 +237,7 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   padding-top: 1rem;
   border-top: 1px solid $line;
   font-size: 0.78rem;
-  color: #6b6762;
+  color: var(--text-muted);
 
   a {
     color: var(--text-primary);

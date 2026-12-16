@@ -92,7 +92,7 @@
 
 .footerTagline {
   font-style: italic;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 /* ==================== BLOG LISTING PAGE ==================== */
@@ -128,8 +128,6 @@
 
     span {
       display: inline-block;
-      transform: translateY(100%);
-      opacity: 0;
       height: 3.3rem;
 
       @media (min-width: 768px) {
@@ -306,8 +304,6 @@
 
     span {
       display: inline-block;
-      transform: translateY(100%);
-      opacity: 0;
     }
   }
 }
@@ -658,5 +654,54 @@
   from {
     opacity: 0;
     transform: translateY(var(--rise, 30px));
+  }
+}
+
+/* github-dark-dimmed's comment grey (#768390) is 3.9:1 on its background;
+   lift it so comments in code blocks pass 4.5:1 */
+.mdxContent [data-rehype-pretty-code-figure] span[style*='#768390'] {
+  color: #96a2ae !important;
+}
+
+/* Title letter reveal, in pure CSS: these titles are the largest thing on
+   screen (the LCP element), so they must not wait for JavaScript. Each word
+   sets --w and each letter --l; the delay staggers by word, then by letter.
+   The global reduced-motion rule collapses it to the final state. */
+@keyframes letterIn {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.heroTitle,
+.postHeaderTitle {
+  & > span {
+    @for $i from 1 through 12 {
+      &:nth-child(#{$i}) {
+        --w: #{$i - 1};
+      }
+    }
+    &:nth-child(n + 13) {
+      --w: 12;
+    }
+
+    & > span {
+      animation: letterIn 0.7s cubic-bezier(0.33, 1, 0.68, 1) both;
+      animation-delay: calc(0.2s + var(--w, 0) * 0.08s + var(--l, 0) * 0.02s);
+
+      @for $i from 1 through 16 {
+        &:nth-child(#{$i}) {
+          --l: #{$i - 1};
+        }
+      }
+      &:nth-child(n + 17) {
+        --l: 16;
+      }
+    }
   }
 }

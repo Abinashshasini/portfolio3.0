@@ -34,7 +34,7 @@ $line: rgba(57, 54, 50, 0.14);
 
 .eyebrow {
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin-bottom: 1.25rem;
 }
 
@@ -52,7 +52,7 @@ $line: rgba(57, 54, 50, 0.14);
   font-size: var(--text-base--large);
   font-weight: 500;
   line-height: 1.4;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .actions {
@@ -101,7 +101,7 @@ $line: rgba(57, 54, 50, 0.14);
 
   p {
     font-size: 0.75rem;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     margin-bottom: 0.9rem;
   }
 

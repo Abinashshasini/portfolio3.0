@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IoArrowForward } from 'react-icons/io5';
 import { posts } from '.velite';
-import Reveal from '@/components/motion/reveal';
 import { handleSplitPhrase } from '@/utils/split';
 import BlogNav from './nav';
 import { formatDate, getReadTime } from './utils';
@@ -21,7 +20,7 @@ const sortedPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date));
 
 /**
  * Blog index: a server component, so post content never ships to the browser.
- * Only the title's letter reveal runs as a client island; the rest is CSS.
+ * No client JavaScript of its own: the title's letter reveal is pure CSS.
  */
 export default function BlogList() {
   return (
@@ -59,13 +58,6 @@ export default function BlogList() {
           </Link>
         ))}
       </div>
-
-      <Reveal
-        target="#blog_hero_title"
-        preset="letters"
-        scroll={false}
-        vars={{ duration: 0.8, ease: 'power2.out', delay: 0.2 }}
-      />
     </div>
   );
 }

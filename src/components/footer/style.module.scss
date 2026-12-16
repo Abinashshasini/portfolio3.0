@@ -1,7 +1,7 @@
 /* Contact: white panel, heading, channels + dark message card, bottom bar */
 
 $line: rgba(57, 54, 50, 0.14);
-$muted: #6b6762;
+$muted: var(--text-muted);
 
 .container {
   background: var(--bg-primary);

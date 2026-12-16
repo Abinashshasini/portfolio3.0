@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IoArrowBack } from 'react-icons/io5';
-import Reveal from '@/components/motion/reveal';
 import { handleSplitPhrase } from '@/utils/split';
 import BlogNav from '../nav';
 import { formatDate, getReadTime } from '../utils';
@@ -35,7 +34,7 @@ export async function generateStaticParams() {
 
 /**
  * Blog post: fully server-rendered. The article HTML comes from velite at
- * build time; only the title's letter reveal runs on the client.
+ * build time, and the title's letter reveal is pure CSS, so nothing here waits for JS.
  */
 export default async function PostPage({
   params,
@@ -87,13 +86,6 @@ export default async function PostPage({
         <IoArrowBack />
         <span>Back to all posts</span>
       </Link>
-
-      <Reveal
-        target="#post_title"
-        preset="letters"
-        scroll={false}
-        vars={{ duration: 0.6, ease: 'power2.out', delay: 0.2, stagger: 0.015 }}
-      />
     </article>
   );
 }

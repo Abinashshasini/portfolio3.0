@@ -5,6 +5,8 @@
     --text-secondary: rgb(162, 158, 154);
     --text-tertiary: rgb(209, 209, 199);
     --text-base-deep: #a29e9a;
+    /* Secondary text on white (5.6:1); --text-secondary is for dark panels */
+    --text-muted: #6b6762;
     --bg-primary: #ffffff;
     --bg-secondary: #B3B3A3;
     --bg-tertiary: #f4f4f4;

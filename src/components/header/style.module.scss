@@ -34,7 +34,7 @@
       white-space: nowrap;
 
       & > span:last-child {
-        color: #6b6762;
+        color: var(--text-muted);
         transition: color 0.3s;
       }
     }
