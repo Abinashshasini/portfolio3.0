@@ -23,7 +23,7 @@ const Reviews = () => {
         </div>
         <p className={classes.intro}>
           {handleSplitWords(
-            'From people I’ve shipped with at Justdial: product, architecture and engineering.',
+            'From people I’ve built with: teammates at Justdial and a founder whose site I made.',
             'reviews_heading-description'
           )}
         </p>

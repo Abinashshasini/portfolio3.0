@@ -89,6 +89,17 @@ $line: rgba(57, 54, 50, 0.12);
 
   li {
     display: flex;
+
+    /* An odd last card takes the full row instead of sitting alone */
+    @media (min-width: 1024px) {
+      &:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+
+        blockquote p {
+          max-width: 46rem;
+        }
+      }
+    }
   }
 }
 

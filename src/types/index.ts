@@ -73,6 +73,7 @@ export type TReviewsData = {
   name: string;
   role: string;
   company: string;
-  photo: StaticImageData;
+  /** Static import, or a remote URL (res.cloudinary.com is allowed in next.config) */
+  photo: StaticImageData | string;
   href: string;
 };

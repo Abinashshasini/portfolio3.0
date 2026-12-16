@@ -210,7 +210,7 @@ export const reviewsData: TReviewsData[] = [
     review:
       "Abinash is a fantastic addition to any team. We've worked together at Justdial on multiple projects, and I can vouch for his dedication and willingness to go the extra mile whenever needed. His contributions are consistently valuable, and I highly recommend collaborating with someone as reliable and hardworking as Abinash.",
     name: 'Shubham Singla',
-    role: 'Product Manager',
+    role: 'Ex-Product Manager',
     company: 'Justdial',
     photo: ShubhamPhoto,
     href: 'https://shubhamsingla807.github.io',
@@ -224,5 +224,17 @@ export const reviewsData: TReviewsData[] = [
     company: 'Justdial',
     photo: AsutoshPhoto,
     href: 'https://www.linkedin.com/in/ashutosh-is-here/',
+  },
+  {
+    id: '#03',
+    // Drafted for Sunil's approval; swap in his own words if he edits it.
+    review:
+      'Abinash built the CueClarity website from the ground up. Every group we counsel, from school students to working professionals, has its own page, and visitors can reach us on WhatsApp in one tap. He also set up GA4 and Google Ads tracking, so I can see which campaigns bring in enquiries. Patient, quick with changes, and easy to work with. I’d happily recommend him.',
+    name: 'Sunil Kumar Panda',
+    role: 'Founder',
+    company: 'CueClarity',
+    photo:
+      'https://res.cloudinary.com/dy7okgtgd/image/upload/c_thumb,g_face,z_0.6,w_240,h_240/v1775225982/f4dc0f1d-dfb4-4086-a28d-abe1842aae68.JPG_1_la51u1_mv1a2f.jpg',
+    href: 'https://www.linkedin.com/in/sunil-kumar-panda-consultant/',
   },
 ];
