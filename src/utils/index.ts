@@ -3,7 +3,6 @@ import sideMenuSvg from '../../public/assets/images/sidemenu.svg';
 import ShubhamPhoto from '../../public/assets/images/shubham.png';
 import AsutoshPhoto from '../../public/assets/images/ashutosh.jpeg';
 import AbinashPhoto from '../../public/assets/images/abinash.jpg';
-import ArrowDownSvg from '../../public/assets/images/arrowDown.svg';
 
 import polishPoster from '../../public/assets/images/polish-poster.webp';
 import cueclarityPoster from '../../public/assets/images/cueclarity-poster.webp';
@@ -11,7 +10,6 @@ import jsEnginePoster from '../../public/assets/images/js-engine-poster.webp';
 import emailPic from '../../public/assets/images/email.png';
 
 export const sideMenuImage = sideMenuSvg;
-export const ArrowDownIcon = ArrowDownSvg;
 export const AbinashImage = AbinashPhoto;
 export const AbinashEmailPic = emailPic;
 
