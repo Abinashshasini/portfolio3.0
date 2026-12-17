@@ -83,7 +83,7 @@ $line: rgba(209, 209, 199, 0.14);
 
   img {
     object-fit: cover;
-    object-position: center 20%;
+    object-position: center bottom;
     filter: grayscale(1) contrast(1.05);
     transition:
       filter 0.8s var(--ease-out),
