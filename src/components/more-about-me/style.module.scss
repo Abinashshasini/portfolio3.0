@@ -124,6 +124,29 @@ $line: rgba(209, 209, 199, 0.14);
   }
 }
 
+/* The original "friendly neighbourhood" paragraph */
+.story {
+  max-width: 55ch;
+
+  p:not(.label) {
+    color: var(--text-secondary);
+    font-size: var(--text-base--small);
+    line-height: 1.6;
+
+    & + p {
+      margin-top: 1rem;
+    }
+  }
+
+  a {
+    color: var(--text-tertiary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 3px;
+  }
+}
+
 .label {
   font-size: 0.8rem;
   color: var(--text-base-deep);

@@ -65,6 +65,24 @@ const MoreAboutMe = () => {
             )}
           </p>
 
+          <div className={classes.story} id="moreaboutme_story">
+            <p className={`mono ${classes.label}`}>( about me )</p>
+            <p>
+              Your friendly neighbourhood frontend developer and JavaScript
+              engineer. I spend my days (and often nights) painting the
+              Internet canvas with <a href="#work">projects</a> and lines of
+              code, turning zeroes and ones into immersive, interactive
+              experiences.
+            </p>
+            <p>
+              When I&apos;m not crafting web experiences, you can find me
+              lifting weights or getting lost in the rhythm of a badminton
+              match, fully immersed in the fast-paced rallies and strategic
+              plays. Anyway, you can always{' '}
+              <a href="#contact">contact me</a>.
+            </p>
+          </div>
+
           <div>
             <p className={`mono ${classes.label}`}>( how i work )</p>
             <ol className={classes.principles}>
@@ -108,6 +126,7 @@ const MoreAboutMe = () => {
       <Reveal target="#moreaboutme_heading-title" preset="letters" />
       <Reveal target="#moreaboutme_photo" preset="mediaExpand" />
       <Reveal target="#moreaboutme_lead" preset="words" />
+      <Reveal target="#moreaboutme_story" preset="fadeUp" />
       <Reveal target="[data-about-principle]" preset="fadeUp" each />
       <Reveal target="#moreaboutme_facts" preset="fadeUp" />
     </section>
