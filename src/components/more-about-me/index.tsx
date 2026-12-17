@@ -60,7 +60,7 @@ const MoreAboutMe = () => {
         <div className={classes.body}>
           <p className={classes.lead}>
             {handleSplitWords(
-              'I’m Abinash, a frontend engineer in Bangalore. By day I build for Justdial; after hours I make small products of my own and write about how the web really works.',
+              'I’m Abinash, a frontend engineer in Bangalore. By day I build for Justdial; after hours I make small products of my own.',
               'moreaboutme_lead'
             )}
           </p>
