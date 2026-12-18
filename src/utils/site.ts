@@ -12,7 +12,7 @@ export const SITE_HOST = new URL(SITE_URL).host;
 export const SITE_NAME = 'Abinash Shasini';
 export const SITE_TITLE = 'Abinash Shasini · Frontend Engineer';
 export const SITE_DESCRIPTION =
-  'Frontend engineer at Justdial in Bangalore. I build fast, polished web products and write engineering logs on how the web really works.';
+  'Frontend engineer at Justdial in Bangalore. I build fast, polished web products that people enjoy using.';
 export const TWITTER_HANDLE = '@ShasiniAbinash';
 
 export const BLOG_TITLE = 'Engineering Logs';

@@ -75,9 +75,9 @@ export const productsData: TProduct[] = [
   {
     id: 'cueclarity',
     name: 'CueClarity',
-    tagline: 'Turning ad clicks into career-counselling conversations.',
+    tagline: 'A WordPress site rebuilt from scratch to help a business grow.',
     description:
-      'A lead-generation site for a career-counselling practice in Navi Mumbai. Every page is built to move a visitor from a Google Ads click to a free WhatsApp consultation, and every step is measured.',
+      'I took a career-counselling practice in Navi Mumbai off its old WordPress site and rebuilt it in Next.js, so the business can bring in more students. Every page now leads visitors from a Google Ads click to a free WhatsApp consultation, and every step is measured.',
     highlights: [
       'A landing page per audience: school students, graduates, professionals and study abroad',
       'WhatsApp-first calls to action on every screen, desktop and mobile',

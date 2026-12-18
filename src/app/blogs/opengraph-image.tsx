@@ -11,7 +11,7 @@ export default async function Image() {
   const count = String(posts.length).padStart(2, '0');
   return new ImageResponse(
     (
-      <OgFrame eyebrow="( engineering logs )" footer={`${count} logs · how the web really works`}>
+      <OgFrame eyebrow="( engineering logs )" footer={`${count} logs · notes from building for the web`}>
         <OgTitle lines={['Engineering', 'logs /']} size={176} />
       </OgFrame>
     ),

@@ -42,7 +42,7 @@ const AboutSection = () => {
         </div>
         <p className={classes.intro}>
           {handleSplitWords(
-            'A frontend engineer who thinks in products. I care about what ships: interfaces people enjoy, pages that load before you notice, and lately, AI features that earn their place.',
+            'I build with the product in mind, not just the ticket. I care about what ships: interfaces people enjoy, pages that load before you notice, and lately, AI features that earn their place.',
             'about_heading-description'
           )}
         </p>
