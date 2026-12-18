@@ -12,7 +12,9 @@ import { AbinashImage, socialLinks } from '@/utils';
 import {
   pageMetadata,
   SITE_DESCRIPTION,
+  SITE_HEADLINE,
   SITE_NAME,
+  SITE_ROLE,
   SITE_URL,
   toJsonLd,
 } from '@/utils/site';
@@ -32,7 +34,8 @@ const personJsonLd = {
       name: SITE_NAME,
       url: SITE_URL,
       image: `${SITE_URL}${AbinashImage.src}`,
-      jobTitle: 'Frontend Engineer',
+      jobTitle: SITE_ROLE,
+      description: SITE_HEADLINE,
       worksFor: {
         '@type': 'Organization',
         name: 'Justdial',

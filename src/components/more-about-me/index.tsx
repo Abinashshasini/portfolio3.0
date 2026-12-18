@@ -68,11 +68,10 @@ const MoreAboutMe = () => {
           <div className={classes.story} id="moreaboutme_story">
             <p className={`mono ${classes.label}`}>( about me )</p>
             <p>
-              Your friendly neighbourhood frontend developer and JavaScript
-              engineer. I spend my days (and often nights) painting the
-              Internet canvas with <a href="#work">projects</a> and lines of
-              code, turning zeroes and ones into immersive, interactive
-              experiences.
+              I&apos;ve shipped to production since 2021: consumer and business
+              front ends at Justdial, and full products for clients and myself, from the
+              database to the last animation. You can see them in my{' '}
+              <a href="#work">work</a>.
             </p>
             <p>
               When I&apos;m not crafting web experiences, you can find me

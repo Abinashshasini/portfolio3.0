@@ -6,6 +6,7 @@ import AbinashPhoto from '../../public/assets/images/abinash.jpg';
 import polishPoster from '../../public/assets/images/polish-poster.webp';
 import cueclarityPoster from '../../public/assets/images/cueclarity-poster.webp';
 import jsEnginePoster from '../../public/assets/images/js-engine-poster.webp';
+import holidayPlannerPoster from '../../public/assets/images/holiday-planner-poster.webp';
 import emailPic from '../../public/assets/images/email.png';
 
 export const AbinashImage = AbinashPhoto;
@@ -52,8 +53,8 @@ export const capabilitiesData: TCapability[] = [
     id: '05',
     title: 'APIs, end to end',
     description:
-      'Enough backend to ship a whole product myself: APIs, data models and the glue between them.',
-    tags: ['node.js', 'express', 'mongodb'],
+      'Whole products, not just screens: APIs, Postgres data models, auth, webhooks and the glue between them.',
+    tags: ['node.js', 'postgres', 'supabase'],
     icon: 'backend',
   },
   {
@@ -72,6 +73,28 @@ export const capabilitiesData: TCapability[] = [
  * video (or poster), story, highlights, meta and links.
  */
 export const productsData: TProduct[] = [
+  {
+    id: 'holiday-planner',
+    name: 'Holiday Planner',
+    tagline: 'A travel agency site with a lead pipeline behind every enquiry.',
+    description:
+      'I built the website for a Bhubaneswar tour operator that sells Odisha trips, and the lead system behind it. Every enquiry, from a WhatsApp or call button, the trip form or a Google or Meta ad form, is validated, de-duplicated by phone number and saved in Postgres, and the team gets a Telegram alert straight away.',
+    highlights: [
+      'One lead pipeline for site buttons, the trip form and Google and Meta ad lead webhooks',
+      'Zod validation, rate limiting, a honeypot and phone de-duplication; failed ad saves return 503 so the sender retries',
+      'Admin dashboard behind Supabase Auth: every lead, its UTM source and every tap on the site',
+      'Packages and destinations edited by the team in Sanity CMS',
+    ],
+    role: 'Design · Full stack · Ship',
+    stack: ['next.js', 'postgres', 'drizzle', 'supabase', 'sanity'],
+    status: 'live',
+    year: 2026,
+    href: 'https://www.holidayplanner.agency',
+    ctaLabel: 'Visit the live site',
+    client: true,
+    video: '/assets/videos/holiday-planner.mp4',
+    poster: holidayPlannerPoster,
+  },
   {
     id: 'cueclarity',
     name: 'CueClarity',
@@ -151,12 +174,14 @@ export const experienceData: TExperienceData[] = [
     period: 'Feb 2022 — now',
     current: true,
     description:
-      'B2C and B2B front ends in e-commerce tech, on React and Next.js, for one of India\'s largest local-search platforms.',
+      'Product engineer on B2C and B2B e-commerce surfaces for one of India\'s largest local-search platforms. I own features from spec to production on React and Next.js, working directly with product, design and backend.',
     highlights: [
-      'Web-vitals optimisation work made the app close to 30% faster.',
-      'Responsive, cross-browser UIs built hand in hand with design and backend.',
+      'Drove the business-leads product, a core part of the business: lead generation up 40% and daily user logins up 25%.',
+      'Led web-vitals work across the app that made it nearly 30% faster.',
+      'Ship with AI coding agents every day: I scope and review the work, so features go out faster without lowering the bar.',
+      'Recognised as a top performer in Q2 and Q3 of FY 2022–23.',
     ],
-    stack: ['react', 'next.js', 'javascript', 'web vitals'],
+    stack: ['react', 'next.js', 'javascript', 'web vitals', 'ai agents'],
   },
   {
     id: '#02',
@@ -169,6 +194,7 @@ export const experienceData: TExperienceData[] = [
     highlights: [
       'Migrated a complete Ionic/Angular app to React Native, keeping every core flow intact.',
       'Led a React reporting site with interactive data visualisations.',
+      'Named Top Performer of the Year.',
     ],
     stack: ['react native', 'react', 'ionic'],
   },
@@ -193,7 +219,6 @@ export const socialLinks = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abinash-shasini/' },
   { label: 'GitHub', href: 'https://github.com/Abinashshasini' },
   { label: 'Twitter', href: 'https://twitter.com/ShasiniAbinash' },
-  { label: 'Facebook', href: 'https://www.facebook.com/abinash.shasini/' },
 ];
 
 export const navItems = [
@@ -227,7 +252,9 @@ export const reviewsData: TReviewsData[] = [
   },
   {
     id: '#03',
-    // Drafted for Sunil's approval; swap in his own words if he edits it.
+    // Drafted for Sunil's approval; hidden until he signs off.
+    // Set `approved: true` once he has (swap in his own words if he edits it).
+    approved: false,
     review:
       'Abinash built the CueClarity website from the ground up. Every group we counsel, from school students to working professionals, has its own page, and visitors can reach us on WhatsApp in one tap. He also set up GA4 and Google Ads tracking, so I can see which campaigns bring in enquiries. Patient, quick with changes, and easy to work with. I’d happily recommend him.',
     name: 'Sunil Kumar Panda',

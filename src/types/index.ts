@@ -76,4 +76,6 @@ export type TReviewsData = {
   /** Static import, or a remote URL (res.cloudinary.com is allowed in next.config) */
   photo: StaticImageData | string;
   href: string;
+  /** false: drafted but not yet approved by the reviewer, so it isn't shown */
+  approved?: boolean;
 };

@@ -1,18 +1,22 @@
-import Link from 'next/link';
-import { posts } from '.velite';
-import HeroMotion from './hero-motion';
-import LocalTime from '@/components/footer/local-time';
-import { getReadTime } from '@/app/blogs/utils';
-import { handleSplitPhrase } from '@/utils/split';
-import classes from './style.module.scss';
+import Link from "next/link";
+import { posts } from ".velite";
+import HeroMotion from "./hero-motion";
+import LocalTime from "@/components/footer/local-time";
+import { getReadTime } from "@/app/blogs/utils";
+import { handleSplitPhrase } from "@/utils/split";
+import { OPEN_TO, RESUME_PATH, SITE_HEADLINE } from "@/utils/site";
+import classes from "./style.module.scss";
 
 /** Newest engineering log, surfaced as the hero card. Read at build time. */
 const latestPost = [...posts].sort((a, b) => b.date.localeCompare(a.date))[0];
-const postCount = String(posts.length).padStart(2, '0');
+const postCount = String(posts.length).padStart(2, "0");
 
 /** e.g. "feb 2026" */
 const shortDate = (date: string) =>
-  new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
 
 /**
  * Server-rendered hero, in the same language as the sections below it:
@@ -27,13 +31,20 @@ const HeroSection = () => {
         <div className={classes.top}>
           <div className={classes.intro} id="hero_intro">
             <p className={`mono ${classes.eyebrow}`}>
-              ( frontend engineer · product builder )
+              ( {SITE_HEADLINE.replace(/\.$/, "").toLowerCase()} )
             </p>
             <p className={classes.lede}>
-              Frontend engineer at Justdial, shipping for the web since 2021.
-              After hours I build my own products and write{' '}
-              <Link href="/blogs">engineering logs</Link> on how the web
-              really works.
+              Engineer at Justdial, shipping to production since 2021. I take
+              products from idea to launch: front end, APIs and data. After
+              hours I build my own and write{" "}
+              <Link href="/blogs">engineering logs</Link>.
+            </p>
+            <p className={`mono ${classes.openTo}`}>
+              <span className="live-dot" aria-hidden="true" />
+              {OPEN_TO.toLowerCase()}{" "}
+              <a href={RESUME_PATH} target="_blank" rel="noreferrer">
+                resume ↗
+              </a>
             </p>
           </div>
 
@@ -63,13 +74,19 @@ const HeroSection = () => {
           )}
         </div>
 
-        <h1 className={classes.headline} aria-label="I build products people use.">
+        <h1
+          className={classes.headline}
+          aria-label="I build products people use."
+        >
           <span className={classes.line} aria-hidden="true">
-            {handleSplitPhrase('I build products', 'hero_heading-text')}
+            {handleSplitPhrase("I build products", "hero_heading-text")}
             <sup className="mono">(since 2021)</sup>
           </span>
-          <span className={`${classes.line} ${classes.lineTwo}`} aria-hidden="true">
-            {handleSplitPhrase('people use.', 'hero_heading-text')}
+          <span
+            className={`${classes.line} ${classes.lineTwo}`}
+            aria-hidden="true"
+          >
+            {handleSplitPhrase("people use.", "hero_heading-text")}
           </span>
         </h1>
 

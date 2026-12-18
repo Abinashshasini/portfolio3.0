@@ -5,6 +5,7 @@ import ContactCard from './contact-card';
 import CopyEmail from './copy-email';
 import LocalTime from './local-time';
 import { contactEmail as EMAIL, socialLinks as SOCIALS } from '@/utils';
+import { RESUME_PATH } from '@/utils/site';
 import classes from './style.module.scss';
 
 /**
@@ -48,7 +49,7 @@ const FooterSection = () => {
               <dt className="mono">resume</dt>
               <dd>
                 <a
-                  href="/assets/images/abinash-shasini-resume.pdf"
+                  href={RESUME_PATH}
                   download="abinash-shasini-resume.pdf"
                 >
                   Download PDF ↓

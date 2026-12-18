@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Reveal from '@/components/motion/reveal';
-import { experienceData, productsData } from '@/utils';
+import { experienceData } from '@/utils';
 import { handleSplitPhrase } from '@/utils/split';
 import classes from './style.module.scss';
 
@@ -8,12 +8,11 @@ import classes from './style.module.scss';
 const CAREER_START = 2021;
 
 const yearsShipping = new Date().getFullYear() - CAREER_START;
-const liveProducts = productsData.filter((p) => p.status === 'live' && !p.client).length;
 
 const STATS = [
   { value: `${yearsShipping}+`, label: 'years shipping to production' },
+  { value: '40%', label: 'more leads from the business-leads product at Justdial' },
   { value: '30%', label: 'faster app from web-vitals work at Justdial' },
-  { value: String(liveProducts).padStart(2, '0'), label: 'own products live' },
 ];
 
 /**

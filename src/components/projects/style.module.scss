@@ -133,6 +133,18 @@ $ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
+  /* Scroll room after the last card, so it pins and rests on the full stack
+     before the section scrolls away. It has to be a real box: a sticky
+     card's own margin counts against its room, so margin-bottom on the last
+     card wouldn't let it stick. Must match STACKED in stack-motion.tsx. */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    &::after {
+      content: '';
+      flex: none;
+      height: 18svh;
+    }
+  }
 }
 
 .card {

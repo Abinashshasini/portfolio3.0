@@ -118,21 +118,19 @@
   font-size: clamp(3rem, 1.5rem + 8vw, 10rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 0.9;
+  line-height: 1.1;
   color: var(--text-tertiary);
   margin-bottom: 2rem;
 
+  /* Word mask: the bottom padding leaves room for descenders (the "g") */
   span {
     display: inline-block;
+    padding-bottom: 0.1em;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
 
     span {
       display: inline-block;
-      height: 3.3rem;
-
-      @media (min-width: 768px) {
-        height: 9rem;
-      }
+      padding-bottom: 0;
     }
   }
 }

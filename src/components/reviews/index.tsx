@@ -6,6 +6,10 @@ import classes from './style.module.scss';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** Only reviews the reviewer has signed off on */
+const reviews = reviewsData.filter((item) => item.approved !== false);
+const hasClientReview = reviews.some((item) => item.company !== 'Justdial');
+
 /**
  * Reviews: what people I've shipped with say. Each quote is a figure with a
  * large signal quote mark, the words, and who said it (linked to their page).
@@ -18,19 +22,21 @@ const Reviews = () => {
           <p className={`mono ${classes.eyebrow}`}>( reviews )</p>
           <h2 id="reviews_heading-title" aria-label="Kind words">
             {handleSplitPhrase('Kind words /', 'reviews_heading-title')}
-            <sup className="mono">{pad(reviewsData.length)}</sup>
+            <sup className="mono">{pad(reviews.length)}</sup>
           </h2>
         </div>
         <p className={classes.intro}>
           {handleSplitWords(
-            'From people I’ve built with: teammates at Justdial and a founder whose site I made.',
+            hasClientReview
+              ? 'From people I’ve built with: teammates at Justdial and a founder whose site I made.'
+              : 'From people I’ve built with at Justdial.',
             'reviews_heading-description'
           )}
         </p>
       </div>
 
       <ul className={classes.grid}>
-        {reviewsData.map((item, index) => (
+        {reviews.map((item, index) => (
           <li key={item.id} data-review-card>
             <figure className={classes.card}>
               <div className={classes.cardTop}>
@@ -38,7 +44,7 @@ const Reviews = () => {
                   “
                 </span>
                 <span className={`mono ${classes.index}`}>
-                  {pad(index + 1)} / {pad(reviewsData.length)}
+                  {pad(index + 1)} / {pad(reviews.length)}
                 </span>
               </div>
               <blockquote>

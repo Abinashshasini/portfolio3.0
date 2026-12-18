@@ -6,6 +6,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useLenis } from 'lenis/react';
 import { navItems } from '@/utils';
+import { RESUME_PATH } from '@/utils/site';
 import { useIntro } from '@/components/intro';
 import Magnetic from '@/commons/magnetic';
 import classes from './style.module.scss';
@@ -77,6 +78,13 @@ const Header: FC = () => {
                   </Magnetic>
                 </li>
               ))}
+              <li id="hero_list-item">
+                <Magnetic>
+                  <a href={RESUME_PATH} target="_blank" rel="noreferrer">
+                    Resume ↗
+                  </a>
+                </Magnetic>
+              </li>
             </ul>
           </nav>
         </>

@@ -10,9 +10,17 @@ export const SITE_URL = (
 export const SITE_HOST = new URL(SITE_URL).host;
 
 export const SITE_NAME = 'Abinash Shasini';
-export const SITE_TITLE = 'Abinash Shasini · Frontend Engineer';
+/** One positioning line, used in the hero, the page title and the JSON-LD */
+/** Real job title (JSON-LD jobTitle); keep it matching the experience entry */
+export const SITE_ROLE = 'Software Development Engineer';
+export const SITE_HEADLINE = 'Senior engineer who ships products end to end.';
+/** What I'm looking for, shown near the top of the home page */
+export const OPEN_TO = 'Open to senior product engineering roles, Bangalore or remote.';
+export const RESUME_PATH = '/assets/images/abinash-shasini-resume.pdf';
+
+export const SITE_TITLE = `Abinash Shasini · ${SITE_HEADLINE.replace(/\.$/, '')}`;
 export const SITE_DESCRIPTION =
-  'Frontend engineer at Justdial in Bangalore. I build fast, polished web products that people enjoy using.';
+  'Engineer at Justdial in Bangalore who ships products end to end: fast front ends, APIs and data. Open to senior product engineering roles.';
 export const TWITTER_HANDLE = '@ShasiniAbinash';
 
 export const BLOG_TITLE = 'Engineering Logs';
